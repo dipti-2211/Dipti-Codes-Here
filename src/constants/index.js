@@ -1,0 +1,239 @@
+export const projects = [
+  {
+    "name": "WayMate",
+    "description": "An Android app for live location sharing, journey check-ins, and emergency escalation. Its Node.js backend connects to n8n over HTTPS and uses Exotel to call trusted contacts. Gemini and Pinecone support route-safety analysis with retrieved risk context.",
+    "image": "/assets/personal/waymate-cover.jpg",
+    "images": [
+      "/assets/personal/waymate-cover.jpg",
+      "/assets/personal/waymate.png"
+    ],
+    "features": [
+      "Live location sharing and journey check-ins",
+      "Automated calls to trusted contacts",
+      "Route-safety analysis with retrieved context"
+    ],
+    "tags": [
+      {
+        "name": "Kotlin",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Node.js",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "n8n",
+        "color": "text-amber-200"
+      },
+      {
+        "name": "Gemini API",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Pinecone",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "Exotel",
+        "color": "text-amber-200"
+      }
+    ],
+    "source_code_link": "https://github.com/dipti-2211/WayMate",
+    "live_demo_link": "https://youtube.com/shorts/tWrGypZhQLI",
+    "slug": "waymate",
+    "category": "Android application"
+  },
+  {
+    "name": "Auron",
+    "description": "Upload vehicle manuals, ask a question, and get an answer grounded in the passages Auron retrieves. A React interface talks to FastAPI, ChromaDB retrieves relevant text, and Gemini generates the answer. Supabase authentication and JWT verification scope document access to each user. The app was containerized with Docker and deployed to Render.",
+    "image": "/assets/personal/auron-cover.jpg",
+    "features": [
+      "Document retrieval from vehicle manuals",
+      "Per-user document access with JWT verification",
+      "Containerized deployment"
+    ],
+    "tags": [
+      {
+        "name": "FastAPI",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "React",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "Supabase",
+        "color": "text-amber-200"
+      },
+      {
+        "name": "ChromaDB",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Gemini",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "Docker",
+        "color": "text-amber-200"
+      },
+      {
+        "name": "Render",
+        "color": "text-clay-300"
+      }
+    ],
+    "source_code_link": "https://github.com/dipti-2211/Vechicle-Rag",
+    "live_demo_link": "https://auron-vechicle-ai.onrender.com/",
+    "slug": "auron",
+    "category": "Document AI"
+  },
+  {
+    "name": "Echo",
+    "description": "A mobile-first chat interface built in React and backed by a Node.js REST API. The backend processes language model requests asynchronously. The interface handles delayed and failed responses within the conversation.",
+    "image": "/assets/projects/echo.png",
+    "features": [
+      "Mobile-first conversation view",
+      "Asynchronous language model requests",
+      "In-chat feedback for delayed or failed responses"
+    ],
+    "tags": [
+      {
+        "name": "React",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Node.js",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "REST APIs",
+        "color": "text-amber-200"
+      },
+      {
+        "name": "LLM API",
+        "color": "text-clay-300"
+      }
+    ],
+    "source_code_link": "https://github.com/dipti-2211/Echo",
+    "live_demo_link": "https://echo-ai-chat-bot.vercel.app/",
+    "slug": "echo",
+    "category": "Conversational AI"
+  },
+  {
+    "name": "Command Centre",
+    "description": "A logistics dashboard for North-East India that brings road conditions, landslide risk and vehicle locations onto one map.",
+    "image": "/assets/projects/command-dashboard.jpg",
+    "tags": [
+      {
+        "name": "React",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Node.js",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "FastAPI",
+        "color": "text-amber-200"
+      },
+      {
+        "name": "MongoDB",
+        "color": "text-clay-300"
+      }
+    ],
+    "source_code_link": "https://github.com/dipti-2211/Northern-Vechicle-Routes",
+    "live_demo_link": "https://northeastern-command-centre.onrender.com/",
+    "slug": "command",
+    "category": "GIS dashboard"
+  },
+  {
+    "name": "Vision",
+    "description": "A gesture-controlled 3D particle scene. Pinch to contract or expand the particles, or hold a fist to switch shapes.",
+    "image": "/assets/projects/vision.jpg",
+    "tags": [
+      {
+        "name": "3D graphics",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Hand tracking",
+        "color": "text-stone-300"
+      }
+    ],
+    "source_code_link": "https://github.com/dipti-2211/Vision",
+    "live_demo_link": "https://ml-3d-objects.vercel.app/",
+    "slug": "vision",
+    "category": "Creative coding"
+  },
+  {
+    "name": "Automations",
+    "description": "A chat message starts a job-role workflow in n8n. A Groq-powered agent uses conversation memory to keep track of the request and can send its response through Gmail.",
+    "image": "/assets/work-films/automations.jpg",
+    "tags": [
+      {
+        "name": "n8n",
+        "color": "text-clay-300"
+      },
+      {
+        "name": "Groq",
+        "color": "text-stone-300"
+      },
+      {
+        "name": "Gmail",
+        "color": "text-amber-200"
+      }
+    ],
+    "slug": "automations",
+    "case_study_link": "/case-studies/automations.html",
+    "category": "Workflow automation",
+    "features": [
+      "Input — the chat trigger starts a run with the incoming message.",
+      "Context — the agent uses the Groq chat model and conversation memory to interpret follow-up messages.",
+      "Action — the Gmail tool gives the agent a way to send the resulting message."
+    ]
+  }
+];
+
+export const achievements = [
+  {
+    "title": "PARADOX",
+    "distinction": "Hackathon recognition",
+    "date": "2026",
+    "points": [
+      "First runner-up at PARADOX 2026.",
+      "Reached the finals at five hackathons."
+    ],
+    "link": "https://lnkd.in/p/dBzxWBrA",
+    "linkLabel": "View recognition"
+  },
+  {
+    "title": "CryptoQuest",
+    "distinction": "Blockchain · EDGE",
+    "date": "2025",
+    "points": [
+      "Won the blockchain competition at EDGE 2025."
+    ],
+    "link": "https://lnkd.in/p/d5E_V32M",
+    "linkLabel": "View recognition"
+  },
+  {
+    "title": "Open Odyssey 2.0",
+    "distinction": "MLH & Hacktoberfest",
+    "date": "2025",
+    "points": [
+      "Technical mentor supporting open-source contributors during MLH and Hacktoberfest."
+    ],
+    "link": "https://lnkd.in/p/d5MuMB8b",
+    "linkLabel": "View recognition"
+  },
+  {
+    "title": "C UR Brains",
+    "distinction": "Web development · Geekonix",
+    "date": "2024",
+    "points": [
+      "Second place in the Geekonix IntraCup web development competition."
+    ],
+    "link": "https://lnkd.in/p/dJ9Yttbr",
+    "linkLabel": "View recognition"
+  }
+];

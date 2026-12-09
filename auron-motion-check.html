@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><style>*{margin:0}body{background:#000}canvas{display:block;width:520px;height:520px}</style><canvas id="scene"></canvas><output id="out"></output><script type=module>
+import {Application} from '/node_modules/@splinetool/runtime/build/runtime.js';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function render(){
+ const app=new Application(scene);await app.load('/assets/auron-robot.spline');app.setSize(520,520);
+ await wait(1400);
+ if(location.search.includes('film')){
+  const c=document.createElement('canvas');c.width=c.height=520;
+  const ctx=c.getContext('2d'),stream=c.captureStream(24),rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:350000}),chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);rec.start();
+  await new Promise(resolve=>{const start=performance.now();function draw(t){const time=(t-start)/1000;
+    const x=260+150*Math.sin(time*Math.PI/3),y=235+51*Math.sin(time*Math.PI/1.5);
+    scene.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,bubbles:true,pointerType:'mouse'}));
+    scene.dispatchEvent(new MouseEvent('mousemove',{clientX:x,clientY:y,bubbles:true}));
+    ctx.fillStyle='black';ctx.fillRect(0,0,520,520);ctx.drawImage(scene,0,0,520,520);
+    if(time<6)requestAnimationFrame(draw);else resolve()}draw(start)});
+  rec.stop();await stopped;const f=new FileReader();await new Promise(r=>{f.onload=r;f.readAsDataURL(new Blob(chunks))});let s=f.result.split(',')[1];out.textContent='Saved '+s.length;
+  for(let n=0;n<s.length;n+=3000){let p=document.createElement('p');p.textContent='BIN'+n+'T'+s.slice(n,n+3000)+' ENDBIN';document.body.append(p)}
+ }else out.textContent='Pose ready';
+}render().catch(e=>out.textContent='Error '+e).finally(()=>document.body.className='ready')
+</script>

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Local environment settings and credentials
+.env
+.env.*
+.aws/
+.ssh/
+.netrc
+.npmrc.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+*-firebase-adminsdk-*.json
