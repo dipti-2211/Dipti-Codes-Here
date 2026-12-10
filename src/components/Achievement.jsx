@@ -8,13 +8,29 @@ import "./achievement.css";
 
 gsap.registerPlugin(ScrollTrigger);
 const digits = Array.from({ length: 10 }, (_, i) => i);
-const pad = number => String(number).padStart(2, "0");
 
-function RollingYear({ year }) {
+
+function RollingYear({ year, chapter }) {
+  const leadingReel = useRef(null);
+  const previous = useRef({ year, chapter });
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = { year, chapter };
+    if (last.year !== year || last.chapter === chapter || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const direction = chapter > last.chapter ? -1 : 1;
+    const rest = -Number(year[0]);
+    const transform = offset => "translateY(" + (rest + offset) + "em)";
+    const roll = leadingReel.current.animate([
+      { transform: transform(0), easing: "cubic-bezier(.65,0,.2,1)" },
+      { transform: transform(direction), offset: .48, easing: "cubic-bezier(.65,0,.2,1)" },
+      { transform: transform(0) },
+    ], { duration: 900 });
+    return () => roll.cancel();
+  }, [year, chapter]);
   return <div className="achievement-year" aria-hidden="true">
     {year.split("").map((digit, position) =>
       <span className="year-window" key={position}>
-        <span className="year-reel" style={{ "--digit": digit, "--delay": position * 40 + "ms" }}>
+        <span ref={position === 0 ? leadingReel : undefined} className="year-reel" style={{ "--digit": digit, "--delay": position * 40 + "ms" }}>
           {digits.map(n => <i key={n}>{n}</i>)}
         </span>
       </span>)}
@@ -49,7 +65,7 @@ export default function Achievement() {
       const { small, reduced } = context.conditions;
       let marks = [], span = 1, current = -1;
       function measure() {
-        marks = entries.map(entry => entry.offsetTop + entry.querySelector("time").offsetHeight / 2);
+        marks = entries.map(entry => entry.offsetTop + entry.firstElementChild.offsetHeight / 2);
         span = marks.at(-1) - marks[0];
         rail.style.top = marks[0] + "px";
         rail.style.height = span + "px";
@@ -84,32 +100,27 @@ export default function Achievement() {
     return () => media.revert();
   }, []);
 
-  return <section ref={section} id="achievements" className="achievement-story" aria-labelledby="achievement-heading" data-chapter={active}>
+  return <section ref={section} id="achievements" className="achievement-story" data-tone={active % 4} aria-labelledby="achievement-heading" data-chapter={active}>
     <div className="achievement-light" aria-hidden="true"><i /><i /><i /><i /></div>
     <div className="achievement-layout">
       <div className="achievement-clock">
         <canvas ref={dialCanvas} aria-hidden="true" />
         <p className="achievement-label">Achievements</p>
         <h2 id="achievement-heading">Let’s go back in time.</h2>
-        <RollingYear year={selected.date} />
-        <p className="achievement-caption">{selected.title} · {selected.date}</p>
-        <div className="achievement-meter" aria-hidden="true">
-          <span className="achievement-sweep" />
-          <span>{pad(active + 1)}</span><span className="achievement-total">/ {pad(achievements.length)}</span>
-          <span className="achievement-bar"><i /></span>
-        </div>
+        {selected.date ? <RollingYear year={selected.date} chapter={active} /> : <div className="achievement-year">Quiz</div>}
+        <p className="achievement-caption">{selected.title}{selected.date && " · " + selected.date}</p>
       </div>
       <div className="achievement-history">
         <div className="achievement-rail" aria-hidden="true"><i /><b /></div>
         <ol>
           {achievements.map((item, i) => <li key={item.title} aria-current={active === i ? "step" : undefined}>
             <article>
-              <time dateTime={item.date}>{item.date}</time>
+              {item.date && <time dateTime={item.date}>{item.date}</time>}
               <h3>{item.title}</h3>
               <p className="achievement-role">{item.distinction}</p>
               <ul>{item.points.map(point => <li key={point}>{point}</li>)}</ul>
-              <a href={item.link} target="_blank" rel="noopener noreferrer"
-                onClick={() => trackEvent("achievement_link_click", { achievement: item.title })}>{item.linkLabel} <span aria-hidden="true">↗</span></a>
+              {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer"
+                onClick={() => trackEvent("achievement_link_click", { achievement: item.title })}>{item.linkLabel} <span aria-hidden="true">↗</span></a>}
             </article>
           </li>)}
         </ol>

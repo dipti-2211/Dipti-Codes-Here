@@ -122,7 +122,7 @@ const Navbar = () => {
         scrolled ? "backdrop-blur-xl" : ""
       } `}
       style={{
-        background: scrolled ? "rgba(25,22,21,0.88)" : "transparent",
+        background: scrolled ? "rgba(0,0,0,0.88)" : "transparent",
       }}
       initial={{ y: -80 }}
       animate={{ y: 0 }}
@@ -215,7 +215,7 @@ const Navbar = () => {
         initial="initial"
         animate={isActive ? "enter" : "exit"}
         className="w-full left-0 absolute"
-        style={{ zIndex: 20, background: "rgba(23,21,21,0.95)" }}
+        style={{ zIndex: 20, background: "rgba(0,0,0,0.95)" }}
       >
         <AnimatePresence>
           {isActive && (

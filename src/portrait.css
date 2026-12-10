@@ -8,7 +8,7 @@
   height: 305svh;
   position: relative;
   color: var(--ink);
-  background: #171515;
+  background: #000000;
 }
 .cover-stage {
   position: sticky;
@@ -17,7 +17,7 @@
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(ellipse at 46% 44%, #32261e 0%, #1f1b18 41%, #171515 82%);
+  background: radial-gradient(ellipse at 46% 44%, #121212 0%, #080808 41%, #000000 82%);
 }
 .cover-stage::before {
   content: "";
@@ -65,7 +65,7 @@
 .about-copy h2{text-wrap:balance;line-height:1.12}
 .about-portrait-slot{
   width:min(100%,440px,58svh);aspect-ratio:1122/1402;justify-self:end;position:relative;
-  background:radial-gradient(ellipse at 52% 52%,#b1875c18,transparent 70%);
+  background:radial-gradient(ellipse at 52% 52%,#aaaaaa14,transparent 70%);
 }
 @media(max-width:700px){
   .about-layout{grid-template-columns:1fr;gap:24px}
@@ -123,10 +123,19 @@
 }
 .skill-list{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;font-size:12px;color:#bab0a7}
 .skill-list summary{cursor:pointer;width:max-content;margin:auto}
-.skill-list[open]{width:min(90vw,640px);padding:14px 20px;border-radius:12px;background:#211c19f7;border:1px solid #433a33;color:#eee8e1}
+.skill-list[open]{width:min(90vw,640px);padding:14px 20px;border-radius:12px;background:#111111f7;border:1px solid #433a33;color:#eee8e1}
 .skill-list dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;max-height:30vh;overflow:auto;padding:12px 0}
 .skill-list dt{font-weight:600;color:#e3b996}
 @media (max-height:700px){#skills h2{margin-top:12px;font-size:3rem}}
 
 #skills{scroll-margin-top:75px}
+@media (max-width:768px){
+  #skills{height:auto;padding:2.25rem 0 2.75rem}
+  #skills h2{margin:0;font-size:clamp(2.5rem,10vw,3.6rem)}
+  #skills > .flex-1{flex:none;height:clamp(18rem,92vw,31rem)}
+  #skills .skill-list{position:static;transform:none;width:min(90%,36rem);margin:.5rem auto 0;font-size:.95rem}
+  #skills .skill-list summary{min-height:44px;display:list-item;padding:.7rem .4rem}
+  #skills .skill-list dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));max-height:none;overflow:visible;gap:1rem}
+  #skills .keypad-detail{top:.4rem}
+}
 

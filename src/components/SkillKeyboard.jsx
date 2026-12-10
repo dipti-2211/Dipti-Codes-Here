@@ -45,14 +45,15 @@ function KeyboardScene({ mobile }) {
     if (!keyboard) return;
     app.findObjectByName("text-mobile").visible = mobile;
     app.findObjectByName("text-desktop").visible = !mobile;
-    const size = mobile ? 0.11 : 0.33;
+    const mobileScale = () => Math.min(.24, container.current.clientWidth / 3250);
+    const size = mobile ? mobileScale() : 0.33;
     const objects = app.getAllObjects();
     const caps = objects.filter(obj => obj.name === "keycap");
     for (const obj of objects) {
       if (obj.name === "keycap-desktop") obj.visible = !mobile;
       if (obj.name === "keycap-mobile") obj.visible = mobile;
     }
-    gsap.set(keyboard.position, { x: mobile ? 10 : 20, y: 0, z: mobile ? 0 : 40 });
+    gsap.set(keyboard.position, { x: mobile ? 0 : 20, y: 0, z: mobile ? 0 : 40 });
     keyboard.visible = hasEntered;
     if (!hasEntered) return;
 
@@ -73,7 +74,16 @@ function KeyboardScene({ mobile }) {
         reveal.fromTo(cap.position, { y: 100 }, { y: 25, duration: 0.5, ease: "bounce.out" }, start);
       });
     }
-    return () => reveal.kill();
+    let bounds;
+    if (mobile) {
+      bounds = new ResizeObserver(() => {
+        const scale = mobileScale();
+        gsap.killTweensOf(keyboard.scale);
+        gsap.set(keyboard.scale, { x: scale, y: scale, z: scale });
+      });
+      bounds.observe(container.current);
+    }
+    return () => { bounds?.disconnect(); reveal.kill(); };
   }, [app, hasEntered, mobile, reduced]);
 
   useEffect(() => {

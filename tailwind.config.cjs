@@ -6,14 +6,14 @@ module.exports = {
     extend: {
       colors: {
         clay: { 50: "#fbf5ee", 300: "#e2b996", 400: "#c99971", 600: "#98613e", 700: "#75492f", 800: "#593c2a" },
-        background: "#171515",
+        background: "#000000",
         foreground: "#f5efe8",
         muted: { DEFAULT: "#292420", foreground: "#b9aea2" },
-        primary: "#171515",
+        primary: "#000000",
         secondary: "#bab0a7",
         tertiary: "#2a231e",
-        "black-100": "#201b18",
-        "black-200": "#171411",
+        "black-100": "#151515",
+        "black-200": "#101010",
         "white-100": "#e8e4e0",
       },
       boxShadow: {

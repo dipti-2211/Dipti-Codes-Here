@@ -48,14 +48,22 @@ const Contact = () => {
     setSending(true);
     setToast(current => ({ ...current, open: false }));
     try {
-      const response = await fetch("/api/contact", {
+      const data = new FormData(event.currentTarget);
+      for (const [name, value] of data) data.set(name, value.trim());
+      if (!data.get("name") || !data.get("message")) {
+        setToast({ open: true, type: "error", message: "Please enter your name and a message." });
+        return;
+      }
+      const response = await fetch(event.currentTarget.action, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        headers: { Accept: "application/json" },
+        body: data,
       });
-      const result = await response.json();
-      if (!response.ok || result.sent !== true) {
-        setToast({ open: true, type: "error", message: result.error || "Your message could not be sent." });
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        const message = result?.errors?.map(error => error.message).join(" ")
+          || "Your message could not be sent. Please try again.";
+        setToast({ open: true, type: "error", message });
         return;
       }
       setForm({ name: "", email: "", message: "" });
@@ -85,7 +93,7 @@ const Contact = () => {
         <div className="xl:mt-12 flex xl:flex-row flex-col-reverse gap-6 lg:gap-10 overflow-hidden text-white px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={slideIn("left", "tween", 0.2, 1)}
-            className="flex-[0.75] w-full xl:w-[40rem] bg-[#25201d] p-4 sm:p-6 lg:p-8 rounded-2xl"
+            className="flex-[0.75] w-full xl:w-[40rem] bg-[#111111] p-4 sm:p-6 lg:p-8 rounded-2xl"
           >
             <p className={`text-[#e3b998] ${styles.sectionSubText}`}>
               Get in touch
@@ -97,6 +105,8 @@ const Contact = () => {
             </h3>
 
             <form
+              action="https://formspree.io/f/mqpbergb"
+              method="post"
               aria-busy={sending}
               onSubmit={handleSubmit}
               className="mt-6 flex flex-col gap-6 sm:gap-8"
@@ -115,7 +125,7 @@ const Contact = () => {
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Your Name"
-                  className="bg-[#191614] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full"
+                  className="bg-[#080808] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full"
                 />
               </label>
               <label className="flex flex-col">
@@ -131,7 +141,7 @@ const Contact = () => {
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
-                  className="bg-[#191614] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full"
+                  className="bg-[#080808] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full"
                 />
               </label>
               <label className="flex flex-col">
@@ -147,7 +157,7 @@ const Contact = () => {
                   value={form.message}
                   onChange={handleChange}
                   placeholder="Tell me about your project"
-                  className="bg-[#191614] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full resize-none"
+                  className="bg-[#080808] py-3 sm:py-4 px-4 sm:px-6 placeholder:text-[#fafafa8a] rounded-lg outline-none border-none font-medium text-sm sm:text-base w-full resize-none"
                 />
               </label>
 
@@ -156,7 +166,7 @@ const Contact = () => {
                 type="submit"
                 disabled={sending}
                 style={magneticStyle}
-                className="bg-[#191614] py-3 px-6 sm:px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary text-sm sm:text-base hover:bg-[#29221d] transition-colors duration-200"
+                className="bg-[#080808] py-3 px-6 sm:px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary text-sm sm:text-base hover:bg-[#242424] transition-colors duration-200"
               >
                 {sending ? "Sending…" : "Send message"}
               </button>

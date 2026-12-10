@@ -197,14 +197,64 @@ export const projects = [
 export const achievements = [
   {
     "title": "PARADOX",
-    "distinction": "Hackathon recognition",
+    "distinction": "First runner-up · IEEE, IEM Kolkata",
     "date": "2026",
     "points": [
-      "First runner-up at PARADOX 2026.",
-      "Reached the finals at five hackathons."
+      "My team built a safety app for walkers."
     ],
     "link": "https://lnkd.in/p/dBzxWBrA",
     "linkLabel": "View recognition"
+  },
+  {
+    "title": "LeetCode",
+    "distinction": "Data structures & algorithms",
+    "date": "2026",
+    "points": [
+      "Solved over 300 problems, including 149 Medium and 20 Hard."
+    ],
+    "link": "https://leetcode.com/u/dipti2211/",
+    "linkLabel": "View LeetCode profile"
+  },
+  {
+    "title": "Tata Motors",
+    "distinction": "Generative AI intern · June–August 2026",
+    "date": "2026",
+    "points": [
+      "Built a retrieval system that let users ask questions about vehicle manuals and get answers grounded in the original passages."
+    ],
+    "link": "https://lnkd.in/p/deE6qbXP",
+    "linkLabel": "View internship certificate"
+  },
+  {
+    "title": "DoubleSlash 4.0",
+    "distinction": "Finalist · Jadavpur University",
+    "date": "2026",
+    "points": [
+      "Our team, Cloud 9, built Sentinel Proxy to detect unusual data transfers as they happen.",
+      "Received a Visa recognition certificate."
+    ],
+    "link": "https://lnkd.in/p/dCTrfUEm",
+    "linkLabel": "View finalist recognition"
+  },
+  {
+    "title": "Google Cloud Study Jams",
+    "distinction": "Cloud computing · Google Cloud",
+    "date": "2025",
+    "points": [
+      "Explored cloud infrastructure, machine learning and serverless systems, and received a Google Cloud swag pack."
+    ],
+    "link": "https://lnkd.in/p/dN9uePye",
+    "linkLabel": "View Google Cloud recognition"
+  },
+  {
+    "title": "MediTrack",
+    "distinction": "StatusCode 2.0 finalist · IIIT Kalyani",
+    "date": "2025",
+    "points": [
+      "Built a healthcare companion with my team to organize medical records and help people understand their reports using AI."
+    ],
+    "link": "https://lnkd.in/p/dPJf4ChW",
+    "linkLabel": "View MediTrack project"
   },
   {
     "title": "CryptoQuest",
@@ -217,23 +267,11 @@ export const achievements = [
     "linkLabel": "View recognition"
   },
   {
-    "title": "Open Odyssey 2.0",
-    "distinction": "MLH & Hacktoberfest",
+    "title": "CUR Brains",
+    "distinction": "2nd place",
     "date": "2025",
-    "points": [
-      "Technical mentor supporting open-source contributors during MLH and Hacktoberfest."
-    ],
-    "link": "https://lnkd.in/p/d5MuMB8b",
-    "linkLabel": "View recognition"
-  },
-  {
-    "title": "C UR Brains",
-    "distinction": "Web development · Geekonix",
-    "date": "2024",
-    "points": [
-      "Second place in the Geekonix IntraCup web development competition."
-    ],
+    "points": [],
     "link": "https://lnkd.in/p/dJ9Yttbr",
-    "linkLabel": "View recognition"
+    "linkLabel": "View result"
   }
 ];

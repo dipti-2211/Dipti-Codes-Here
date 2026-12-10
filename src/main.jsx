@@ -19,7 +19,7 @@ const Contact = lazy(() => import("./components/Contact"));
 function App() {
   return (
     <MotionConfig reducedMotion="user"><CursorProvider><AudioProvider>
-      <div className="relative z-0" style={{ backgroundColor: "#171515" }}>
+      <div className="relative z-0" style={{ backgroundColor: "#000000" }}>
         <a className="sr-only focus:not-sr-only focus:fixed z-50" href="#hero">Skip to content</a>
         <Navbar /><ElasticCursor />
         <main className="relative">
@@ -35,7 +35,6 @@ function App() {
           <a href="https://github.com/dipti-2211">GitHub</a>
           <a href="https://www.linkedin.com/in/dipti-singh-3b0274309/">LinkedIn</a>
           <a href="mailto:diptisingh11103@gmail.com">Email</a>
-          <a href="/planet/license.txt">Earth model credit</a>
         </footer>
       </div>
     </AudioProvider></CursorProvider></MotionConfig>

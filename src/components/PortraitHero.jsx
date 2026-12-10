@@ -30,7 +30,7 @@ export default function PortraitHero() {
             <p>I build AI and backend systems that turn documents into answers people can use.</p>
             <div className="cover-actions">
               <a className="cover-work" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
-              <a href="/Dipti_Resumes.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
+              <a href="https://drive.google.com/file/d/17RocQOvpyXzYUlnz8Jb9a1e4td7qmKsE/view?usp=drivesdk" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <a href="#about" className="cover-scroll" aria-label="Skip the scroll sequence and meet the person behind the code">

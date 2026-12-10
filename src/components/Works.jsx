@@ -19,17 +19,14 @@ const chapters = [
   ] },
   { name: "echo", panels: [
     { project: "echo", film: "echo", action: "Case study", extra: "Website" },
-  ] },
-  { name: "command", panels: [
-    { project: "command", image: "command-dashboard", action: "Case study", size: "small" },
-    { project: "command", image: "command-route", film: "command-route", action: "Website" },
+    { project: "command", film: "command-route", action: "Website", size: "small" },
   ] },
   { name: "vision", panels: [
     { project: "vision", image: "vision", action: "Case study", size: "small" },
-    { project: "vision", film: "vision", action: "Website", manual: true },
+    { project: "vision", film: "vision", action: "Website" },
   ] },
   { name: "automations", panels: [
-    { project: "automations", film: "automations", action: "Case study", manual: true },
+    { project: "automations", film: "automations", action: "Case study" },
   ] },
 ];
 
@@ -42,9 +39,10 @@ function WorkPanel({ panel, ordinal, reduced }) {
   const project = projects.find(item => item.slug === panel.project);
   const ref = useRef(null);
   const video = useRef(null);
+  const startTimer = useRef(null);
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [enabled, setEnabled] = useState(!panel.manual && !reduced);
+  const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [failed, setFailed] = useState(false);
@@ -57,7 +55,7 @@ function WorkPanel({ panel, ordinal, reduced }) {
   const automate = project.slug === "automations";
   const toggle = automate ? "Automate" : "Preview";
 
-  useEffect(() => setEnabled(!panel.manual && !reduced), [panel.manual, reduced]);
+
   useEffect(() => {
     if (!panel.film) return;
     const preload = new IntersectionObserver(([entry]) => {
@@ -69,17 +67,23 @@ function WorkPanel({ panel, ordinal, reduced }) {
         preload.disconnect();
       }
     }, { rootMargin: "350px" });
-    const playback = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    const playback = new IntersectionObserver(([entry]) => {
+      clearTimeout(startTimer.current);
+      setVisible(entry.isIntersecting);
+      if (!entry.isIntersecting) setEnabled(false);
+      else if (!reduced) startTimer.current = setTimeout(() => setEnabled(true), 420);
+    }, { rootMargin: "0px 0px -18% 0px" });
     const sync = () => setHidden(document.hidden);
     preload.observe(ref.current);
-    playback.observe(ref.current);
+    playback.observe(ref.current.querySelector(".work-picture"));
     document.addEventListener("visibilitychange", sync);
     return () => {
+      clearTimeout(startTimer.current);
       preload.disconnect();
       playback.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [panel.film, panel.robot]);
+  }, [panel.film, panel.robot, reduced]);
 
   function play(el) {
     el.play().catch(error => {
@@ -95,6 +99,7 @@ function WorkPanel({ panel, ordinal, reduced }) {
   }, [near, running, sceneReady, panel.robot]);
 
   function toggleFilm() {
+    clearTimeout(startTimer.current);
     if (sceneReady) { setEnabled(on => !on); return; }
     const el = video.current;
     if (!el) { setEnabled(true); setLoadScene(true); return; }
