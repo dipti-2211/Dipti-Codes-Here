@@ -1,6 +1,7 @@
 export const projects = [
   {
     "name": "WayMate",
+    "featuredSummary": "Share live locations and alert trusted contacts during a journey.",
     "description": "An Android app for live location sharing, journey check-ins, and emergency escalation. Its Node.js backend connects to n8n over HTTPS and uses Exotel to call trusted contacts. Gemini and Pinecone support route-safety analysis with retrieved risk context.",
     "image": "/assets/personal/waymate-cover.jpg",
     "images": [
@@ -45,6 +46,7 @@ export const projects = [
   },
   {
     "name": "Auron",
+    "featuredSummary": "Find answers in vehicle manuals with links to the source passages.",
     "description": "Upload vehicle manuals, ask a question, and get an answer grounded in the passages Auron retrieves. A React interface talks to FastAPI, ChromaDB retrieves relevant text, and Gemini generates the answer. Supabase authentication and JWT verification scope document access to each user. The app was containerized with Docker and deployed to Render.",
     "image": "/assets/personal/auron-cover.jpg",
     "features": [
@@ -89,6 +91,7 @@ export const projects = [
   },
   {
     "name": "Echo",
+    "featuredSummary": "Chat with a language model through a mobile-first interface.",
     "description": "A mobile-first chat interface built in React and backed by a Node.js REST API. The backend processes language model requests asynchronously. The interface handles delayed and failed responses within the conversation.",
     "image": "/assets/projects/echo.png",
     "features": [
@@ -121,6 +124,7 @@ export const projects = [
   },
   {
     "name": "Command Centre",
+    "featuredSummary": "Track road conditions, landslide risk and vehicles across North-East India.",
     "description": "A logistics dashboard for North-East India that brings road conditions, landslide risk and vehicle locations onto one map.",
     "image": "/assets/projects/command-dashboard.jpg",
     "tags": [
@@ -149,6 +153,7 @@ export const projects = [
   },
   {
     "name": "Vision",
+    "featuredSummary": "Shape a 3D particle scene with hand gestures.",
     "description": "A gesture-controlled 3D particle scene. Pinch to contract or expand the particles, or hold a fist to switch shapes.",
     "image": "/assets/projects/vision.jpg",
     "tags": [
@@ -168,6 +173,7 @@ export const projects = [
   },
   {
     "name": "Automations",
+    "featuredSummary": "Start an n8n workflow in chat and send its response through Gmail.",
     "description": "A chat message starts a job-role workflow in n8n. A Groq-powered agent uses conversation memory to keep track of the request and can send its response through Gmail.",
     "image": "/assets/work-films/automations.jpg",
     "tags": [

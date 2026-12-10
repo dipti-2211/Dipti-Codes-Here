@@ -1,75 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import usePhotographicStory from "./hero/usePhotographicStory";
 import About from "./About";
-import { projects } from "../constants";
+import FeaturedBuild from "./hero/FeaturedBuild";
 import "./threshold.css";
-
-const auron = projects.find((project) => project.slug === "auron");
-
-function FeaturedBuild() {
-  const link = useRef(null);
-  const video = useRef(null);
-  useEffect(() => {
-    const el = video.current,
-      target = link.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function pause() {
-      el.pause();
-    }
-    function preview() {
-      if (reduced.matches || document.hidden || target.inert) return;
-      const rect = target.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= innerHeight) return;
-      el.currentTime = 0;
-      el.play().catch(() => {});
-    }
-    function finishExcerpt() {
-      if (el.currentTime >= 3.4) pause();
-    }
-    const initial = window.setTimeout(preview, 600);
-    target.addEventListener("pointerenter", preview);
-    target.addEventListener("focus", preview);
-    el.addEventListener("timeupdate", finishExcerpt);
-    reduced.addEventListener("change", pause);
-    document.addEventListener("visibilitychange", pause);
-    return () => {
-      clearTimeout(initial);
-      target.removeEventListener("pointerenter", preview);
-      target.removeEventListener("focus", preview);
-      el.removeEventListener("timeupdate", finishExcerpt);
-      reduced.removeEventListener("change", pause);
-      document.removeEventListener("visibilitychange", pause);
-      pause();
-    };
-  }, []);
-  return (
-    <a
-      ref={link}
-      className="opening-feature"
-      href={auron.source_code_link}
-      aria-label="View the Auron source code on GitHub"
-    >
-      <span className="feature-media" aria-hidden="true">
-        <video
-          ref={video}
-          muted
-          playsInline
-          preload="none"
-          poster="/assets/work-films/auron.jpg"
-          src="/assets/work-films/auron.webm"
-        />
-      </span>
-      <span className="feature-title">
-        <small>Featured build</small>
-        <strong>{auron.name}</strong>
-      </span>
-      <span className="feature-summary">
-        Search for answers in vehicle manuals.
-      </span>
-      <span className="feature-action">View source</span>
-    </a>
-  );
-}
 
 export default function PortraitHero() {
   const root = useRef(null);

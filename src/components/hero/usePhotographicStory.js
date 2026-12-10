@@ -204,7 +204,6 @@ export default function usePhotographicStory(ref) {
         stage.style.setProperty("--opening-opacity", openingOpacity);
         if (feature.inert !== p >= 0.2) {
           feature.inert = p >= 0.2;
-          if (feature.inert) feature.querySelector("video").pause();
         }
         const navAway = enter * (1 - phase(p, 0.62, 0.92));
         masthead.style.setProperty("--nav-lift", -navAway * 6 + "px");

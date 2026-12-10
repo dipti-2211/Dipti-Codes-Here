@@ -7,7 +7,6 @@ import PortraitHero from "./components/PortraitHero";
 import Achievement from "./components/Achievement";
 import Works from "./components/Works";
 import SkillKeyboard from "./components/SkillKeyboard";
-import ProfessionalRecord from "./components/ProfessionalRecord";
 import "./index.css";
 import "./portrait.css";
 import "./editorial.css";
@@ -41,20 +40,12 @@ function App() {
             <Achievement />
             <Works />
             <SkillKeyboard />
-            <ProfessionalRecord />
             <div id="contact">
               <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
                 <Contact />
               </Suspense>
             </div>
           </main>
-          <footer className="flex flex-wrap justify-center items-center gap-6 py-8 text-secondary text-sm">
-            <a href="https://github.com/dipti-2211">GitHub</a>
-            <a href="https://www.linkedin.com/in/dipti-singh-3b0274309/">
-              LinkedIn
-            </a>
-            <a href="mailto:diptisingh11103@gmail.com">Email</a>
-          </footer>
         </div>
       </AudioProvider>
     </MotionConfig>
