@@ -7,31 +7,36 @@ import { createClockDial } from "./achievementDial";
 import "./achievement.css";
 
 gsap.registerPlugin(ScrollTrigger);
-const digits = Array.from({ length: 10 }, (_, i) => i);
+// Each stop is an index into a physical strip. Opposing strips travel in
+// opposite directions, while equal digits share a stop across a year change.
+const reels = Array.from({ length: 4 }, (_, column) => {
+  const digits = [0];
+  const stops = [0];
+  achievements.forEach(({ date }, index) => {
+    const target = Number(date[column]);
+    if (index === 0) {
+      const direction = column % 2 === 0 ? 1 : -1;
+      let digit = 0;
+      do {
+        digit = (digit + direction + 10) % 10;
+        digits.push(digit);
+      } while (digit !== target);
+    } else if (date === achievements[index - 1].date || target !== digits.at(-1)) {
+      digits.push(target);
+    }
+    stops.push(digits.length - 1);
+  });
+  return column % 2 === 0 ? { digits, stops } : {
+    digits: digits.reverse(), stops: stops.map(stop => digits.length - 1 - stop),
+  };
+});
 
-
-function RollingYear({ year, chapter }) {
-  const leadingReel = useRef(null);
-  const previous = useRef({ year, chapter });
-  useLayoutEffect(() => {
-    const last = previous.current;
-    previous.current = { year, chapter };
-    if (last.year !== year || last.chapter === chapter || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const direction = chapter > last.chapter ? -1 : 1;
-    const rest = -Number(year[0]);
-    const transform = offset => "translateY(" + (rest + offset) + "em)";
-    const roll = leadingReel.current.animate([
-      { transform: transform(0), easing: "cubic-bezier(.65,0,.2,1)" },
-      { transform: transform(direction), offset: .48, easing: "cubic-bezier(.65,0,.2,1)" },
-      { transform: transform(0) },
-    ], { duration: 900 });
-    return () => roll.cancel();
-  }, [year, chapter]);
+function RollingYear() {
   return <div className="achievement-year" aria-hidden="true">
-    {year.split("").map((digit, position) =>
-      <span className="year-window" key={position}>
-        <span ref={position === 0 ? leadingReel : undefined} className="year-reel" style={{ "--digit": digit, "--delay": position * 40 + "ms" }}>
-          {digits.map(n => <i key={n}>{n}</i>)}
+    {reels.map(({ digits, stops }, column) =>
+      <span className="year-window" key={column}>
+        <span className="year-reel" style={{ "--step": stops[0] }}>
+          {digits.map((digit, step) => <i key={step}>{digit}</i>)}
         </span>
       </span>)}
   </div>;
@@ -40,7 +45,7 @@ function RollingYear({ year, chapter }) {
 export default function Achievement() {
   const section = useRef(null);
   const dialCanvas = useRef(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const selected = achievements[active];
 
   useEffect(() => {
@@ -58,34 +63,45 @@ export default function Achievement() {
     const rail = root.querySelector(".achievement-rail");
     const header = root.querySelector(".achievement-clock");
     const entries = [...list.querySelectorAll("article")];
+    const strips = [...root.querySelectorAll(".year-reel")];
     const dial = createClockDial(dialCanvas.current);
     const media = gsap.matchMedia();
     let refreshFrame;
     media.add({ small: "(max-width:767px)", reduced: "(prefers-reduced-motion: reduce)", all: "all" }, context => {
       const { small, reduced } = context.conditions;
-      let marks = [], span = 1, current = -1;
+      let marks = [], span = 1, intro = 1, current;
       function measure() {
         marks = entries.map(entry => entry.offsetTop + entry.firstElementChild.offsetHeight / 2);
         span = marks.at(-1) - marks[0];
+        intro = Math.round(innerHeight * .32);
         rail.style.top = marks[0] + "px";
         rail.style.height = span + "px";
         if (!small) dial.resize();
       }
       function update(progress) {
-        const coordinate = marks[0] + progress * span;
-        let index = 0;
-        // Give the approaching entry focus just before its date passes the marker.
-        for (let i = 1; i < marks.length; i++) if (coordinate >= marks[i] - 36) index = i;
+        const coordinate = marks[0] - intro + progress * (span + intro);
+        let next = marks.findIndex(mark => coordinate < mark);
+        if (next < 0) next = marks.length - 1;
+        const end = marks[next];
+        const length = next === 0 ? intro : Math.min(110, (end - marks[next - 1]) * .55);
+        const fraction = Math.max(0, Math.min(1, (coordinate - end + length) / length));
+        const index = coordinate >= end - .01 ? next : next - 1;
+        const eased = reduced ? Number(index === next) : fraction * fraction * (3 - 2 * fraction);
+        reels.forEach(({ stops }, column) => {
+          const step = stops[next] + (stops[next + 1] - stops[next]) * eased;
+          strips[column].style.setProperty("--step", step);
+        });
+        const railProgress = Math.max(0, Math.min(1, (coordinate - marks[0]) / span));
         if (index !== current) { current = index; setActive(index); }
-        root.style.setProperty("--read", String(progress));
-        rail.style.setProperty("--travel", progress * span + "px");
-        if (!small && !reduced) dial.draw(progress);
+        root.style.setProperty("--read", String(railProgress));
+        rail.style.setProperty("--travel", railProgress * span + "px");
+        if (!small && !reduced) dial.draw(railProgress);
       }
       const focalLine = () => small ? Math.max(innerHeight * .5, header.offsetHeight + 86) : innerHeight * .5;
       const trigger = ScrollTrigger.create({
         trigger: list,
-        start: () => { measure(); return "top+=" + marks[0] + " " + focalLine() + "px"; },
-        end: () => "+=" + span,
+        start: () => { measure(); return "top+=" + marks[0] + " " + (focalLine() + intro) + "px"; },
+        end: () => "+=" + (span + intro),
         onUpdate: self => update(self.progress),
         onRefresh: self => { if (!small && reduced) dial.draw(0); update(self.progress); },
       });
@@ -100,15 +116,15 @@ export default function Achievement() {
     return () => media.revert();
   }, []);
 
-  return <section ref={section} id="achievements" className="achievement-story" data-tone={active % 4} aria-labelledby="achievement-heading" data-chapter={active}>
+  return <section ref={section} id="achievements" className="achievement-story" data-tone={Math.max(active, 0) % 4} aria-labelledby="achievement-heading" data-chapter={active}>
     <div className="achievement-light" aria-hidden="true"><i /><i /><i /><i /></div>
     <div className="achievement-layout">
       <div className="achievement-clock">
         <canvas ref={dialCanvas} aria-hidden="true" />
-        <p className="achievement-label">Achievements</p>
+        <p className="folio-index achievement-index"><b>02</b>Achievements</p>
         <h2 id="achievement-heading">Let’s go back in time.</h2>
-        {selected.date ? <RollingYear year={selected.date} chapter={active} /> : <div className="achievement-year">Quiz</div>}
-        <p className="achievement-caption">{selected.title}{selected.date && " · " + selected.date}</p>
+        <RollingYear />
+        <p className="achievement-caption">{selected && selected.title + " · " + selected.date}</p>
       </div>
       <div className="achievement-history">
         <div className="achievement-rail" aria-hidden="true"><i /><b /></div>

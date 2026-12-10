@@ -20,6 +20,7 @@
 .work-heading span { display: inline-block; }
 .work-chapter { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); align-items:start; }
 .work-chapter + .work-chapter { margin-top:clamp(110px,19vw,340px); }
+.chapter-auron + .chapter-echo, .chapter-echo + .chapter-vision { margin-top:clamp(54px,8vw,136px); }
 .work-slot { min-width:0; }
 :is(.chapter-waymate,.chapter-vision) > :first-child { grid-column:1 / 8; margin-top:8vw; }
 :is(.chapter-waymate,.chapter-vision) > :last-child { grid-column:11 / 25; }
@@ -32,7 +33,7 @@
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
 }
 .work-meta, .work-meta button { font-size: clamp(12px, .98vw, 16px); line-height: 1.3; color: var(--caption); }
-.work-meta { align-items: center; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+.work-meta { justify-content:flex-end; align-items: center; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
 .work-meta button { display: inline-flex; gap: 7px; align-items: center; min-height: 32px; text-transform: uppercase; }
 .work-switch { display: inline-flex; width: 25px; height: 13px; padding: 2px; border: 1px solid #8d8e89; border-radius: 16px; }
 .work-switch i { background: #8d8e89; width: 7px; height: 7px; border-radius: 50%; transition: transform .2s; }
@@ -42,7 +43,7 @@
 .work-slot[data-project=echo] .work-picture { aspect-ratio:1100/730; }
 .work-slot[data-project=command] .work-picture { aspect-ratio:1; }
 .auron-robot { position:absolute; inset:0; display:block; width:100%; height:100%; background:#000; transition:opacity .35s ease; }
-.chapter-vision .slot-small .work-picture { aspect-ratio:auto; }
+.chapter-vision .slot-small .work-picture { aspect-ratio:1100/704; }
 .work-slot[data-project=command] img, .chapter-vision .slot-small img { height:auto; }
 .chapter-automations .work-picture { aspect-ratio:4/3; }
 .work-curtain { pointer-events:none; position:absolute; inset:0; background:#000; transform:scaleY(0); transform-origin:bottom; }
@@ -64,6 +65,7 @@
   .work-chapter > .slot-small { width:82%; }
   :is(.chapter-auron,.chapter-echo) > .slot-small { align-self:flex-end; }
   .work-chapter + .work-chapter { margin-top:96px; }
+  .chapter-auron + .chapter-echo, .chapter-echo + .chapter-vision { margin-top:52px; }
   .work-caption h3 { font-size: 25px; }
   .work-links a, .work-meta button { min-height: 42px; }
 }

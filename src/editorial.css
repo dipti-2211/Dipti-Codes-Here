@@ -1,0 +1,151 @@
+.record-section p:not(.folio-index),
+.work-abstract {
+  font-family: Onest, system-ui, sans-serif;
+}
+.achievement-story .folio-index {
+  margin-bottom: 1rem;
+}
+.work-gallery {
+  padding-inline: 5vw;
+  background: #090909;
+}
+.work-heading {
+  font-size: clamp(6rem, 15vw, 15rem);
+  letter-spacing: -0.055em;
+}
+.work-heading span,
+.work-caption h3,
+#skills h2,
+#contact h2,
+.record-section :is(h2, h3, em) {
+  font-family: Instrument, Georgia, serif;
+  font-weight: 400;
+}
+.work-caption h3 {
+  font-size: clamp(2rem, 3.3vw, 4.2rem);
+  letter-spacing: -0.035em;
+  color: #f2eee5;
+}
+.work-abstract {
+  color: #bbb8b3;
+  font-size: clamp(0.91rem, 1.04vw, 1.05rem);
+  max-width: 66ch;
+  line-height: 1.6;
+  margin: 0.7em 0;
+}
+#skills {
+  background: #090909;
+  padding-top: 2rem;
+}
+#skills .folio-index {
+  margin: 0 0 0.3rem;
+}
+#skills h2 {
+  margin: 0.15em 0 0;
+  font-size: clamp(3.4rem, 7vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.professional-record {
+  padding: clamp(3rem, 7vw, 9rem) 6vw;
+  color: #f2eee5;
+}
+.record-section {
+  border-top: 1px solid #79766f75;
+  scroll-margin-top: 4.8rem;
+  padding: clamp(2rem, 5vw, 5rem) 0;
+}
+.record-section h2,
+#contact h2 {
+  font-size: clamp(3rem, 7.6vw, 8.5rem);
+  line-height: 0.99;
+  letter-spacing: -0.045em;
+  text-align: left;
+  padding: 0;
+}
+.record-section em {
+  color: #d9cbb4;
+}
+.record-section > p:not(.folio-index) {
+  margin: 1rem 0;
+  max-width: 60ch;
+  color: #cdc8c0;
+}
+.record-date {
+  font-size: 0.88rem;
+}
+.credential {
+  display: grid;
+  grid-template-columns: 1.3fr 1.1fr auto auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid #79766f50;
+}
+.credential h3 {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  letter-spacing: -0.025em;
+}
+.credential p {
+  color: #c1beb7;
+}
+#contact {
+  scroll-margin: 3rem;
+}
+#contact h2 {
+  color: #f2eee5;
+}
+#contact form :is(input, textarea) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #79766f;
+  border-radius: 0;
+  padding: 0.8rem 0;
+  color: #f2eee5;
+}
+#contact form label span {
+  color: #d9cbb4;
+}
+#contact form button {
+  border: 1px solid #79766f;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+#contact div:has(> form) {
+  border-radius: 0;
+  background: transparent;
+}
+footer {
+  border-top: 1px solid #79766f45;
+}
+@media (max-width: 768px) {
+  .credential {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .credential h3,
+  .credential p {
+    width: 100%;
+  }
+  .work-gallery {
+    padding-inline: 5vw;
+  }
+  .achievement-story .achievement-index {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  * {
+    scroll-behavior: auto;
+  }
+}
+.record-section .credential-heading {
+  font:
+    500 0.72rem/1.5 Onest,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.17em;
+}

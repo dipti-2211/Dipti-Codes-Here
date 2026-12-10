@@ -144,6 +144,7 @@ export const projects = [
     "source_code_link": "https://github.com/dipti-2211/Northern-Vechicle-Routes",
     "live_demo_link": "https://northeastern-command-centre.onrender.com/",
     "slug": "command",
+    "case_study_link": "/case-studies/command-centre.html",
     "category": "GIS dashboard"
   },
   {
@@ -258,10 +259,10 @@ export const achievements = [
   },
   {
     "title": "CryptoQuest",
-    "distinction": "Blockchain · EDGE",
+    "distinction": "First place · EDGE",
     "date": "2025",
     "points": [
-      "Won the blockchain competition at EDGE 2025."
+      "I solved cryptographic problems under time pressure at EDGE 2025."
     ],
     "link": "https://lnkd.in/p/d5E_V32M",
     "linkLabel": "View recognition"
@@ -269,7 +270,7 @@ export const achievements = [
   {
     "title": "CUR Brains",
     "distinction": "2nd place",
-    "date": "2025",
+    "date": "2024",
     "points": [],
     "link": "https://lnkd.in/p/dJ9Yttbr",
     "linkLabel": "View result"

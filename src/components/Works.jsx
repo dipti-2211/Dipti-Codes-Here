@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AuronRobot from "./AuronRobot";
 import { projects } from "../constants";
 import useMediaQuery from "../utils/useMediaQuery";
 import "./work-gallery.css";
@@ -15,11 +14,11 @@ const chapters = [
   ] },
   { name: "auron", panels: [
     { project: "auron", film: "auron", action: "Case study" },
-    { project: "auron", film: "auron-robot", robot: true, action: "Website", size: "small" },
+    { project: "auron", film: "auron-robot", action: "Website", size: "small" },
   ] },
   { name: "echo", panels: [
     { project: "echo", film: "echo", action: "Case study", extra: "Website" },
-    { project: "command", film: "command-route", action: "Website", size: "small" },
+    { project: "command", film: "command-route", action: "Case study", extra: "Website", size: "small" },
   ] },
   { name: "vision", panels: [
     { project: "vision", image: "vision", action: "Case study", size: "small" },
@@ -35,7 +34,7 @@ function linkFor(project, label) {
   return project.case_study_link || project.source_code_link;
 }
 
-function WorkPanel({ panel, ordinal, reduced }) {
+function WorkPanel({ panel, reduced }) {
   const project = projects.find(item => item.slug === panel.project);
   const ref = useRef(null);
   const video = useRef(null);
@@ -46,23 +45,18 @@ function WorkPanel({ panel, ordinal, reduced }) {
   const [playing, setPlaying] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [failed, setFailed] = useState(false);
-  const [sceneReady, setSceneReady] = useState(false);
-  const [loadScene, setLoadScene] = useState(false);
   const running = enabled && visible && !hidden;
   const poster = panel.image ? "/assets/projects/" + panel.image + ".jpg" : "/assets/work-films/" + panel.film + ".jpg";
   const src = "/assets/work-films/" + panel.film + ".webm";
   const href = linkFor(project, panel.action);
   const automate = project.slug === "automations";
-  const toggle = automate ? "Automate" : "Preview";
+  const toggle = automate ? "Trigger" : "Preview";
 
 
   useEffect(() => {
     if (!panel.film) return;
     const preload = new IntersectionObserver(([entry]) => {
-      if (panel.robot) {
-        setNear(entry.isIntersecting);
-        if (!entry.isIntersecting) setLoadScene(false);
-      } else if (entry.isIntersecting) {
+      if (entry.isIntersecting) {
         setNear(true);
         preload.disconnect();
       }
@@ -83,7 +77,7 @@ function WorkPanel({ panel, ordinal, reduced }) {
       playback.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [panel.film, panel.robot, reduced]);
+  }, [panel.film, reduced]);
 
   function play(el) {
     el.play().catch(error => {
@@ -91,18 +85,16 @@ function WorkPanel({ panel, ordinal, reduced }) {
     });
   }
   useEffect(() => {
-    if (panel.robot && near && running) setLoadScene(true);
     const el = video.current;
     if (!el) return;
-    if (near && running && !sceneReady) play(el);
+    if (near && running) play(el);
     else el.pause();
-  }, [near, running, sceneReady, panel.robot]);
+  }, [near, running]);
 
   function toggleFilm() {
     clearTimeout(startTimer.current);
-    if (sceneReady) { setEnabled(on => !on); return; }
     const el = video.current;
-    if (!el) { setEnabled(true); setLoadScene(true); return; }
+    if (!el) return;
     if (enabled && !el.paused) { el.pause(); setEnabled(false); return; }
     // Keep play inside the click for browsers that require a user gesture.
     if (!el.getAttribute("src")) el.src = src;
@@ -114,8 +106,7 @@ function WorkPanel({ panel, ordinal, reduced }) {
   return <div className={'work-slot slot-' + (panel.size || 'large')} data-project={panel.project}>
     <article ref={ref} className="work-panel" aria-label={project.name + " " + panel.action}>
       <div className="work-meta">
-        <span>{String(ordinal).padStart(2, "0")}</span>
-        {panel.film && (!failed || sceneReady) && <button type="button" aria-label={toggle + " " + project.name} aria-pressed={sceneReady ? running : playing} onClick={toggleFilm}>
+        {panel.film && !failed && <button type="button" aria-label={toggle + " " + project.name} aria-pressed={playing} onClick={toggleFilm}>
           {toggle}<span className="work-switch" aria-hidden="true"><i /></span>
         </button>}
       </div>
@@ -124,11 +115,11 @@ function WorkPanel({ panel, ordinal, reduced }) {
           src={near ? src : undefined} poster={poster}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
           : <img src={poster} loading="lazy" alt="" />}
-        {panel.robot && near && loadScene && <AuronRobot running={running} onReady={setSceneReady} />}
         <span className="work-curtain" aria-hidden="true" />
         <span className="work-picture-action">{panel.action} ↗</span>
       </a>
       <div className="work-caption"><h3>{project.name}</h3><span>{project.category}</span></div>
+      {panel.action === "Case study" && <p className="work-abstract">{project.description}</p>}
       <div className="work-links">
         <a href={href}>{panel.action} ↗</a>
         {panel.extra && <a href={linkFor(project, panel.extra)}>{panel.extra} ↗</a>}
@@ -169,13 +160,13 @@ export default function Works() {
   useEffect(() => {
     if (location.hash === "#projects") section.current?.scrollIntoView({ behavior: "instant" });
   }, []);
-  let ordinal = 0;
   return <section id="projects" className="work-gallery" ref={section} aria-labelledby="work-heading">
+    <p className="folio-index"><b>03</b> Selected work</p>
     <h2 id="work-heading" className="work-heading" aria-label="Projects">
       {Array.from("Projects").map((letter, i) => <span aria-hidden="true" key={i}>{letter}</span>)}
     </h2>
     {chapters.map(chapter => <div className={"work-chapter chapter-" + chapter.name} key={chapter.name}>
-      {chapter.panels.map(panel => <WorkPanel panel={panel} key={panel.film || panel.image} ordinal={++ordinal} reduced={reduced} />)}
+      {chapter.panels.map(panel => <WorkPanel panel={panel} key={panel.project + panel.action} reduced={reduced} />)}
     </div>)}
   </section>;
 }

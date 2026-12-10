@@ -4,12 +4,11 @@ import React, { useRef, useState } from "react";
 import { SectionWrapper } from "../hoc";
 import useMagnetic from "../reactbits/hooks/useMagnetic";
 import useSoundCue from "../reactbits/hooks/useSoundCue";
-import { styles } from "../styles";
 import { slideIn } from "../utils/motion";
-import { EarthCanvas } from "./canvas";
-import SceneBoundary from "./ui/SceneBoundary";
-import LazyMount from "./ui/LazyMount";
+
 import Toast from "./ui/toast";
+
+
 
 const Contact = () => {
   const pending = useRef(false);
@@ -87,23 +86,15 @@ const Contact = () => {
         />
       )}
       <div className="w-full min-h-screen">
+        <p className="folio-index"><b>07</b> Contact</p>
         <h2 className="text-white text-center font-black md:text-[60px] sm:text-[50px] xs:text-[40px] text-[30px] px-4">
-          Let's Work Together
+          Let’s work together.
         </h2>
         <div className="xl:mt-12 flex xl:flex-row flex-col-reverse gap-6 lg:gap-10 overflow-hidden text-white px-4 sm:px-6 lg:px-8">
           <motion.div
             variants={slideIn("left", "tween", 0.2, 1)}
             className="flex-[0.75] w-full xl:w-[40rem] bg-[#111111] p-4 sm:p-6 lg:p-8 rounded-2xl"
           >
-            <p className={`text-[#e3b998] ${styles.sectionSubText}`}>
-              Get in touch
-            </p>
-            <h3
-              className={`${styles.sectionHeadText} text-[28px] sm:text-[32px] lg:text-[36px]`}
-            >
-              Contact.
-            </h3>
-
             <form
               action="https://formspree.io/f/mqpbergb"
               method="post"
@@ -173,18 +164,11 @@ const Contact = () => {
             </form>
           </motion.div>
 
-          <motion.div
-            variants={slideIn("right", "tween", 0.2, 1)}
-            className="xl:flex-1 my-auto h-[300px] sm:h-[350px] md:h-[450px] lg:h-[550px] w-full"
-          >
-            <LazyMount
-              className="w-full h-full"
-              rootMargin="150px 0px"
-              unmountWhenFar
-            >
-              <SceneBoundary fallback={<img src="/assets/personal/earth.jpg" className="w-full h-full object-contain" alt="Stylized planet Earth" />}><EarthCanvas /></SceneBoundary>
-            </LazyMount>
-          </motion.div>
+          <aside className="xl:flex-1 xl:self-center py-8">
+            <a className="underline underline-offset-4" href="mailto:diptisingh11103@gmail.com">
+              diptisingh11103@gmail.com
+            </a>
+          </aside>
         </div>
       </div>
     </>
