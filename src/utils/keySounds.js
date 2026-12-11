@@ -177,7 +177,8 @@ function createKeySounds(context) {
       rotaryVoice?.stop();
       rotaryVoice = play(rotary);
     },
-    pressKey(heavy, pointerType) {
+    pressKey({ heavy, pointerType, hover }) {
+      if (hover && context?.state !== "running" && !navigator.userActivation?.hasBeenActive) return null;
       const candidates = heavy && Math.random() < 0.72 ? keys.slice(-2) : keys;
       const choices = candidates.filter(take => take !== lastTake);
       const take = choices[Math.floor(Math.random() * choices.length)];

@@ -12,9 +12,9 @@ export default function SkillKeypad() {
 
   useEffect(() => {
     const buttons = new Map([...tray.current.querySelectorAll("[data-skill-key]")].map(button => [button.dataset.skillKey, button]));
-    const nameFor = element => element.closest?.("[data-skill-key]")?.dataset.skillKey;
+    const nameFor = element => element?.closest?.("[data-skill-key]")?.dataset.skillKey;
     return bindSkillKeys(tray.current, {
-      pickKey: event => nameFor(event.target),
+      pickKey: event => nameFor(document.elementFromPoint(event.clientX, event.clientY)),
       focusedKey: nameFor,
       selectKey: setSelected,
       reduced,

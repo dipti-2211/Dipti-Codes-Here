@@ -18,6 +18,7 @@ export function bindSkillKeys(surface, {
   const held = new Map();
   const motions = new Map();
   const virtualReleases = new Set();
+  const hoverInput = Symbol();
   let visible = false;
 
   function move(name, down, instant = false) {
@@ -43,15 +44,19 @@ export function bindSkillKeys(surface, {
     if (inputs.has(input)) return false;
     inputs.set(input, { name, point });
     selectKey(name);
+    const hover = input === hoverInput;
+    const playPress = () => soundEffects.pressSkillKey({ heavy: heavy || isWideKey(name), pointerType, hover });
     const current = held.get(name);
     if (current) {
       current.count++;
+      // A click can unlock a key that was already visually pressed by hover.
+      if (!hover && !current.sound && current.timer === null) current.sound = playPress();
     } else {
       move(name, true);
       const keyState = { count: 1, sound: null, timer: null };
       keyState.startSound = () => {
         keyState.timer = null;
-        keyState.sound = soundEffects.pressSkillKey(heavy || isWideKey(name), pointerType);
+        keyState.sound = playPress();
       };
       held.set(name, keyState);
       // Give a finger moving into a scroll time to cancel its contact.
@@ -94,6 +99,21 @@ export function bindSkillKeys(surface, {
 
   const active = () => !document.hidden && !document.querySelector('[aria-modal="true"]');
   const pointerOptions = { capture: ownsSceneEvents, signal };
+
+  surface.addEventListener("pointermove", event => {
+    if (ownsSceneEvents) event.stopImmediatePropagation();
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+    const canHover = active();
+    const name = canHover ? pickKey(event) : undefined;
+    if (name === inputs.get(hoverInput)?.name) return;
+
+    release(hoverInput, canHover);
+    if (name && !event.buttons) press(hoverInput, name, { pointerType: event.pointerType });
+    else if (!held.size) clearSelection?.();
+  }, { ...pointerOptions, passive: true });
+  surface.addEventListener("pointerleave", () => {
+    if (release(hoverInput, active()) && !held.size) clearSelection?.();
+  }, pointerOptions);
 
   surface.addEventListener("pointerdown", event => {
     if (ownsSceneEvents) event.stopImmediatePropagation();

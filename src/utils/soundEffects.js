@@ -46,9 +46,9 @@ class SoundEffects {
     }
   }
 
-  pressSkillKey(heavy, pointerType) {
+  pressSkillKey(options) {
     if (this.isMuted || this.volume <= 0) return null;
-    return keySounds.pressKey(heavy, pointerType);
+    return keySounds.pressKey(options);
   }
 
   releaseSkillKey(press, delay = 0) {

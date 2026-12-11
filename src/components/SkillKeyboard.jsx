@@ -131,32 +131,12 @@ function KeyboardScene({ mobile }) {
         if (object?.visible && object.name === "keycap") return object.parent.name;
       }
     }
-    // The scene's original hover action moves the entire key group. Keep
-    // hover labels and give the press animation sole control of cap travel.
-    const hoverEvents = new AbortController();
-    let hovered;
-    canvas.addEventListener("pointermove", event => {
-      event.stopImmediatePropagation();
-      if (event.pointerType === "touch" || event.buttons) return;
-      const name = pickKey(event);
-      if (name === hovered) return;
-      hovered = name;
-      show(name);
-    }, { capture: true, passive: true, signal: hoverEvents.signal });
-    canvas.addEventListener("pointerleave", event => {
-      hovered = undefined;
-      if (!event.buttons) show();
-    }, { signal: hoverEvents.signal });
-
-    const unbind = bindSkillKeys(canvas, {
+    return bindSkillKeys(canvas, {
       pickKey,
       focusedKey: element => element === container.current || element === canvas
         ? skillKeys[focused.current][1] : undefined,
       selectKey: select,
-      clearSelection() {
-        hovered = undefined;
-        show();
-      },
+      clearSelection: () => show(),
       isWideKey: name => keys.get(name)?.wide,
       ownsSceneEvents: true,
       reduced,
@@ -183,10 +163,6 @@ function KeyboardScene({ mobile }) {
         app.requestRender();
       },
     });
-    return () => {
-      hoverEvents.abort();
-      unbind();
-    };
   }, [app, hasEntered, mobile, reduced, select, show]);
 
   function navigate(event) {
