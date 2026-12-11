@@ -49,8 +49,8 @@ export function bindSkillKeys(surface, {
     const current = held.get(name);
     if (current) {
       current.count++;
-      // A click can unlock a key that was already visually pressed by hover.
-      if (!hover && !current.sound && current.timer === null) current.sound = playPress();
+      // A click can start a press the browser blocked when this key was hovered.
+      if (!hover && !current.sound?.canRelease && current.timer === null) current.sound = playPress();
     } else {
       move(name, true);
       const keyState = { count: 1, sound: null, timer: null };

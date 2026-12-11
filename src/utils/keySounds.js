@@ -63,7 +63,7 @@ function createKeySounds(context) {
     const media = new Audio();
     media.preload = "auto";
     media.src = url;
-    const sample = { media, bus, cap, buffer: null };
+    const sample = { media, bus, cap, buffer: null, nativeVoice: null };
     samples.push(sample);
     if (context) {
       fetch(url, { signal: controller.signal })
@@ -85,13 +85,14 @@ function createKeySounds(context) {
   }));
 
   function wake() {
-    if (context && context.state !== "closed" && context.state !== "running") {
+    if (!document.hidden && context && context.state !== "closed" && context.state !== "running") {
       context.resume().catch(() => {});
     }
   }
 
   function track(stop, dispose) {
     const voice = {
+      started: false,
       stop() {
         if (!voices.has(voice)) return;
         stop();
@@ -120,9 +121,10 @@ function createKeySounds(context) {
 
   function play(sample, { delay = 0, rate = 1 } = {}) {
     if (document.hidden) return;
-    const activating = context?.state === "suspended" && navigator.userActivation?.isActive;
+    const activation = navigator.userActivation;
+    const activating = context?.state === "suspended" && activation?.isActive;
+    if (activation?.hasBeenActive) wake();
     if (sample.buffer && (context.state === "running" || activating)) {
-      if (activating) wake();
       const source = context.createBufferSource();
       source.buffer = sample.buffer;
       source.playbackRate.value = rate;
@@ -130,23 +132,33 @@ function createKeySounds(context) {
       const voice = track(() => source.stop(), () => source.disconnect());
       source.onended = voice.finish;
       source.start(context.currentTime + delay);
+      voice.started = true;
       return voice;
     }
 
-    const media = sample.media.paused ? sample.media : sample.media.cloneNode();
+    const media = sample.nativeVoice ? sample.media.cloneNode() : sample.media;
     if (media.error) media.load();
     media.playbackRate = rate;
     media.preservesPitch = false;
     media.currentTime = 0;
     const voice = track(() => media.pause(), () => {
+      if (sample.nativeVoice === voice) sample.nativeVoice = null;
       media.onended = media.onerror = null;
       syncNativeVolumes();
     });
+    if (media === sample.media) sample.nativeVoice = voice;
     voice.media = media;
     voice.cap = sample.cap;
     syncNativeVolumes();
     media.onended = media.onerror = voice.finish;
-    media.play().catch(voice.finish);
+    media.play().then(
+      () => { voice.started = true; },
+      () => {
+        voice.started = false;
+        voice.finish();
+      },
+    );
+    voice.started = !media.paused;
     return voice;
   }
 
@@ -159,10 +171,16 @@ function createKeySounds(context) {
     else if (navigator.userActivation?.hasBeenActive) wake();
   }
 
-  for (const event of ["pointerdown", "pointerup", "touchend", "keydown", "click"]) {
-    window.addEventListener(event, wake, { capture: true, passive: true, signal: controller.signal });
+  function wakeFromInput(event) {
+    if (event.isTrusted) wake();
+  }
+
+  for (const event of ["pointerdown", "pointerup", "mousedown", "touchend", "keydown", "click"]) {
+    window.addEventListener(event, wakeFromInput, { capture: true, passive: true, signal: controller.signal });
   }
   document.addEventListener("visibilitychange", visibility, { signal: controller.signal });
+  window.addEventListener("focus", visibility, { signal: controller.signal });
+  window.addEventListener("pageshow", visibility, { signal: controller.signal });
   if (navigator.userActivation?.hasBeenActive) visibility();
 
   return {
@@ -178,7 +196,6 @@ function createKeySounds(context) {
       rotaryVoice = play(rotary);
     },
     pressKey({ heavy, pointerType, hover }) {
-      if (hover && context?.state !== "running" && !navigator.userActivation?.hasBeenActive) return null;
       const candidates = heavy && Math.random() < 0.72 ? keys.slice(-2) : keys;
       const choices = candidates.filter(take => take !== lastTake);
       const take = choices[Math.floor(Math.random() * choices.length)];
@@ -186,12 +203,18 @@ function createKeySounds(context) {
       const rate = heavy ? 0.94 : 1;
       // A fresh touch can unlock audio only once it ends. Keep its press
       // with its release so a canceled touch never queues a sound.
-      const awaitingGesture = pointerType && pointerType !== "mouse"
+      const awaitingGesture = !hover && pointerType && pointerType !== "mouse"
         && context?.state !== "running" && !navigator.userActivation?.hasBeenActive;
-      if (!awaitingGesture) play(take.down, { rate });
-      return { take, rate, awaitingGesture };
+      const down = awaitingGesture ? null : play(take.down, { rate });
+      return {
+        take,
+        rate,
+        awaitingGesture,
+        get canRelease() { return awaitingGesture || down?.started === true; },
+      };
     },
     releaseKey(press, delay) {
+      if (!press.canRelease) return;
       const { take, rate, awaitingGesture } = press;
       if (awaitingGesture) play(take.down, { rate });
       play(take.up, { rate, delay: awaitingGesture ? Math.max(delay, 0.055) : delay });

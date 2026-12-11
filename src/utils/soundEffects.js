@@ -5,7 +5,7 @@ const hotData = import.meta.hot?.data;
 class SoundEffects {
   constructor() {
     this.sounds = {};
-    this.isMuted = hotData?.muted ?? false;
+    this.isMuted = false;
     this.volume = hotData?.volume ?? 0.5;
     this.init();
     keySounds.setVolume(this.volume);
@@ -66,7 +66,6 @@ class SoundEffects {
 
   toggleMute() {
     this.isMuted = !this.isMuted;
-    if (hotData) hotData.muted = this.isMuted;
     if (this.isMuted) keySounds.quiet();
     return this.isMuted;
   }
