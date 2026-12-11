@@ -54,6 +54,8 @@ For a Git-based deployment, include the new source, media, public files and lock
 
 [index.html](index.html) supplies the title, description, viewport, theme color, favicon, planet license link, font and portrait preloads, and the React root. Its module script loads [src/main.jsx](src/main.jsx). Vite builds this entry. React renders a single scrolling document. The two HTML case studies are separate documents with their own heads and styles.
 
+When a reload of `/#skills` leaves the viewport at the start of the page, `App` scrolls to Skills once the section exists. A restored scroll position takes precedence. [Page entry](src/main.jsx)
+
 | Document order | Mount or fragment | Behavior to preserve |
 | --- | --- | --- |
 | App shell | `AudioProvider` → wrapper | Skip-to-content button focuses `main#main-content[tabindex="-1"]`. The wrapper has an inline dark background. GSAP, CSS, Web Animations, video, and Spline each handle motion preferences separately. |
@@ -62,7 +64,7 @@ For a Git-based deployment, include the new source, media, public files and lock
 | Timeline | `Achievement` → `#achievements` | Scroll highlights each milestone and plays the rotary tick at 40% by default. |
 | Project gallery | `Works` → `#projects` | Independent selection and layout of panels. Its mount effect scrolls to the section whenever the initial hash is `#projects`. |
 | Skills | `SkillKeyboard` → `#skills` | The anchor and accessible skills list mount immediately. Opening `/#skills` scrolls to the keyboard after React mounts, which also starts loading the scene. |
-| Contact | Wrapper `div#contact` in `App` → lazy `Contact` | The ID exists while Suspense reserves a 100vh placeholder. The module is requested when rendered. Fresh navigation to `#contact`, `#skills` or `#about` is corrected on the next animation frame by `App`. |
+| Contact | Wrapper `div#contact` in `App` → lazy `Contact` | The ID exists while Suspense reserves a 100vh placeholder. The module is requested when rendered. |
 
 To rename Dipti across the site, check the visible signature and its accessible name, hero heading and section/image labels, About text, contact stamp and feedback, the main HTML head, and both case-study heads. Edit the two-line top-right tagline in the hero’s `.opening-role` element. To change the city, update the contact stamp and any description mentioning the location. To replace the résumé destination, edit the single `resumeUrl` export used by About and Contact. It currently opens Google Drive. To serve the checked-in PDF, point that export at `/Dipti_Resumes.pdf` and replace [the public copy](public/Dipti_Resumes.pdf).
 
@@ -345,9 +347,9 @@ There are several contributors to the CSS cascade. For a layout edit, inspect th
 
 Vite serves `public/` at the site root. For example, `public/assets/work-films/vision.webm` is referenced as `/assets/work-films/vision.webm`. The current HTML and media URLs assume hosting at the domain root. For a subdirectory deployment, review the absolute URLs in HTML, JSX, JS, CSS, project records and case-study links as well as Vite's base.
 
-**Audio.** Skills uses six recorded Rainy 75 press and release pairs. Wider caps and Enter or Space activations favor the deeper takes at a slightly lower pitch. The default level is 36%. Presses and releases overlap through a compressor and soft limiter, while the timeline uses its own 40% cap. Desktop hover can use preloaded media when Web Audio is suspended. Browsers with autoplay restrictions start playback after an ordinary click or keypress. Clicking a key whose hover was blocked starts its press sound. A fresh touch can start its sound pair on lift. [Audio playback](src/utils/keySounds.js) · [Rainy 75 source and license](src/assets/sounds/rainy-75/README.md)
+**Audio.** Skills uses six recorded Rainy 75 press and release pairs. Wider caps and Enter or Space activations favor the deeper takes at a slightly lower pitch. The default level is 36%. Presses and releases overlap through a compressor and soft limiter, while the timeline uses its own 40% cap. Desktop hover can use preloaded media when Web Audio is suspended. If the browser blocks hover audio, Skills shows a short prompt to play the first key with `1`. The prompt clears when audio is available. An ordinary page interaction can activate audio, and a fresh touch can start its sound pair on lift. [Audio playback](src/utils/keySounds.js) · [Rainy 75 source and license](src/assets/sounds/rainy-75/README.md)
 
-Vite includes the WAV files from `src/assets/sounds/` in each build. The player preloads and decodes the recordings, with a native media element available for each clip. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js)
+Vite includes the rotary tick and first Rainy 75 pair with the page code. The other five pairs preload and become eligible for selection after both clips are ready. Each clip also has a native media element for browsers that need it. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js) · [Vite configuration](vite.config.js)
 
 ## Add or remove a section
 
@@ -370,7 +372,7 @@ From the project root, install from the lockfile with `npm ci` when dependencies
 
 | Command | What it checks or serves |
 | --- | --- |
-| `npm run dev` | Vite development server on 127.0.0.1, port 4173 by configuration. Use the URL printed in the terminal. |
+| `npm run dev` | Vite development server on 127.0.0.1, port 4173 by configuration. Use the URL printed in the terminal. Generated files in `dist/` stay outside the dev watcher so a build keeps the current preview tab open. |
 | `npm run typecheck` | TypeScript with no emit. [tsconfig.json](tsconfig.json) includes JS with `checkJs: false`, so this cannot catch a bad gallery slug, missing public asset, or animation selector. |
 | `npm run build` | Produces the static deployment in `dist/`, copies public assets, and bundles JS/CSS including lazy chunks. [vite.config.js](vite.config.js) supplies the React plugin and `@` alias to `src`. |
 | `npm run preview` or `npm start` | Serves the built output locally. Build first. Test case studies by their full `/case-studies/…html` paths. |

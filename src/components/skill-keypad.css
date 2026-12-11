@@ -25,6 +25,14 @@
 .skill-key:focus-visible::after { opacity: 1; filter: brightness(1.22); }
 .skill-key[data-pressed=true]:focus-visible::after { filter: brightness(1.06); }
 
+.skills-audio-hint {
+  position: absolute;
+  inset: auto 1rem 2.5rem;
+  color: #d6d0c9;
+  font: 400 0.8rem/1.4 Onest, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
 .skills-selection {
   display: block;
   flex: none;

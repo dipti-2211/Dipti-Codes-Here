@@ -1,7 +1,8 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { SKILLS } from "../constants/skills";
 import useMediaQuery from "../utils/useMediaQuery";
+import keySounds from "../utils/keySounds";
 import { bindSkillKeys } from "./bindSkillKeys";
 import { skillKeys } from "./skillKeyLayout";
 import LazyMount from "./ui/LazyMount";
@@ -186,6 +187,7 @@ function KeyboardScene({ mobile, onSelect }) {
 export default function SkillKeyboard() {
   const mobile = useMediaQuery("(max-width: 768px), (max-width: 950px) and (max-height: 575px) and (pointer: coarse)");
   const [selected, setSelected] = useState(null);
+  const needsAudioGesture = useSyncExternalStore(keySounds.subscribeToActivation, keySounds.hoverNeedsActivation);
   const skill = SKILLS[selected];
   const onSelect = mobile ? setSelected : undefined;
   const fallback = <SkillKeypad onSelect={onSelect} />;
@@ -206,6 +208,9 @@ export default function SkillKeyboard() {
           <Suspense fallback={fallback}><KeyboardScene mobile={mobile} onSelect={onSelect} /></Suspense>
         </SceneBoundary>
       </LazyMount>
+      {!mobile && <p className="skills-audio-hint" role="status">
+        {needsAudioGesture && "Press 1 to hear the keys."}
+      </p>}
       <details className="skill-list">
         <summary>Browse skills</summary>
         <dl>

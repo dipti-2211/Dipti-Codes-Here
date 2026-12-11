@@ -1,6 +1,6 @@
-import rotaryTick from "../assets/sounds/rotary-tick.wav";
-import down1 from "../assets/sounds/rainy-75/down-1.wav";
-import up1 from "../assets/sounds/rainy-75/up-1.wav";
+import rotaryTick from "../assets/sounds/rotary-tick.wav?inline";
+import down1 from "../assets/sounds/rainy-75/down-1.wav?inline";
+import up1 from "../assets/sounds/rainy-75/up-1.wav?inline";
 import down2 from "../assets/sounds/rainy-75/down-2.wav";
 import up2 from "../assets/sounds/rainy-75/up-2.wav";
 import down3 from "../assets/sounds/rainy-75/down-3.wav";
@@ -32,6 +32,7 @@ function createKeySounds(context) {
   const controller = new AbortController();
   const samples = [];
   const voices = new Set();
+  const activationListeners = new Set();
   const timeline = context?.createGain();
   const keyboard = context?.createGain();
   const compressor = context?.createDynamicsCompressor();
@@ -39,6 +40,7 @@ function createKeySounds(context) {
   let volume = 0.5;
   let rotaryVoice;
   let lastTake;
+  let needsHoverActivation = false;
 
   if (context) {
     timeline.connect(context.destination);
@@ -83,11 +85,23 @@ function createKeySounds(context) {
     down: load(down, keyboard, skillVolume),
     up: load(up, keyboard, skillVolume),
   }));
+  const deepKeys = keys.slice(-2);
+
+  function setHoverActivationRequired(required) {
+    if (required === needsHoverActivation) return;
+    needsHoverActivation = required;
+    for (const listener of activationListeners) listener();
+  }
 
   function wake() {
     if (!document.hidden && context && context.state !== "closed" && context.state !== "running") {
-      context.resume().catch(() => {});
+      context.resume().then(() => setHoverActivationRequired(false), () => {});
     }
+  }
+
+  function canPlayBuffer() {
+    return context?.state === "running" ||
+      (context?.state === "suspended" && navigator.userActivation?.isActive);
   }
 
   function track(stop, dispose) {
@@ -119,12 +133,10 @@ function createKeySounds(context) {
     }
   }
 
-  function play(sample, { delay = 0, rate = 1 } = {}) {
+  function play(sample, { delay = 0, rate = 1, hover = false } = {}) {
     if (document.hidden) return;
-    const activation = navigator.userActivation;
-    const activating = context?.state === "suspended" && activation?.isActive;
-    if (activation?.hasBeenActive) wake();
-    if (sample.buffer && (context.state === "running" || activating)) {
+    if (navigator.userActivation?.hasBeenActive) wake();
+    if (sample.buffer && canPlayBuffer()) {
       const source = context.createBufferSource();
       source.buffer = sample.buffer;
       source.playbackRate.value = rate;
@@ -133,6 +145,7 @@ function createKeySounds(context) {
       source.onended = voice.finish;
       source.start(context.currentTime + delay);
       voice.started = true;
+      if (context.state === "running") setHoverActivationRequired(false);
       return voice;
     }
 
@@ -152,10 +165,16 @@ function createKeySounds(context) {
     syncNativeVolumes();
     media.onended = media.onerror = voice.finish;
     media.play().then(
-      () => { voice.started = true; },
       () => {
+        voice.started = true;
+        setHoverActivationRequired(false);
+      },
+      error => {
         voice.started = false;
         voice.finish();
+        if (hover && error.name === "NotAllowedError" && !navigator.userActivation?.hasBeenActive) {
+          setHoverActivationRequired(true);
+        }
       },
     );
     voice.started = !media.paused;
@@ -184,6 +203,11 @@ function createKeySounds(context) {
   if (navigator.userActivation?.hasBeenActive) visibility();
 
   return {
+    hoverNeedsActivation: () => needsHoverActivation,
+    subscribeToActivation(listener) {
+      activationListeners.add(listener);
+      return () => activationListeners.delete(listener);
+    },
     setVolume(level) {
       volume = level;
       if (timeline) timeline.gain.value = Math.min(level, rotaryVolume);
@@ -196,16 +220,23 @@ function createKeySounds(context) {
       rotaryVoice = play(rotary);
     },
     pressKey({ heavy, pointerType, hover }) {
-      const candidates = heavy && Math.random() < 0.72 ? keys.slice(-2) : keys;
-      const choices = candidates.filter(take => take !== lastTake);
-      const take = choices[Math.floor(Math.random() * choices.length)];
+      const buffered = canPlayBuffer();
+      const ready = sample => (buffered && sample.buffer) ||
+        sample.media.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+      const available = keys.filter(({ down, up }) => ready(down) && ready(up));
+      const deeper = heavy ? deepKeys.filter(take => available.includes(take)) : [];
+      const preferred = deeper.length && Math.random() < 0.72 ? deeper : available;
+      const different = preferred.filter(take => take !== lastTake);
+      const choices = different.length ? different : preferred;
+      // The first pair is included with the page and needs no further request.
+      const take = choices[Math.floor(Math.random() * choices.length)] ?? keys[0];
       lastTake = take;
       const rate = heavy ? 0.94 : 1;
       // A fresh touch can unlock audio only once it ends. Keep its press
       // with its release so a canceled touch never queues a sound.
       const awaitingGesture = !hover && pointerType && pointerType !== "mouse"
         && context?.state !== "running" && !navigator.userActivation?.hasBeenActive;
-      const down = awaitingGesture ? null : play(take.down, { rate });
+      const down = awaitingGesture ? null : play(take.down, { rate, hover });
       return {
         take,
         rate,

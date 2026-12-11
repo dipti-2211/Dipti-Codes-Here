@@ -14,13 +14,28 @@ const Contact = lazy(() => import("./components/Contact"));
 
 function App() {
   useLayoutEffect(() => {
-    // The browser can resolve a fresh fragment before React mounts its target.
-    const navigation = performance.getEntriesByType("navigation")[0];
-    if (navigation?.type !== "navigate" || !["#about", "#skills", "#contact"].includes(location.hash)) return;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
+    const { hash } = location;
+    const type = performance.getEntriesByType("navigation")[0]?.type;
+    const reloadSkills = type === "reload" && hash === "#skills";
+    if (!reloadSkills && (type !== "navigate" || !["#about", "#skills", "#contact"].includes(hash))) return;
+
+    // Wait for the browser to finish restoring the existing position on reload.
+    let frame;
+    const placeSection = () => {
+      frame = requestAnimationFrame(() => {
+        if (location.hash !== hash || (reloadSkills && scrollY > 2)) return;
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      });
+    };
+    if (reloadSkills && document.readyState !== "complete") {
+      window.addEventListener("pageshow", placeSection, { once: true });
+    } else {
+      placeSection();
+    }
+    return () => {
+      window.removeEventListener("pageshow", placeSection);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return (
     <AudioProvider>
