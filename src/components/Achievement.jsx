@@ -31,11 +31,10 @@ function RollingYear({ year }) {
 
 export default function Achievement() {
   const section = useRef(null);
-  const heading = useRef(null);
   const canvas = useRef(null);
   const [active, setActive] = useState(0);
   const selected = achievements[active];
-  const chime = useMilestoneChime(heading);
+  const chime = useMilestoneChime(section);
 
   useEffect(() => {
     // The fragment can be resolved before React has mounted the timeline.
@@ -109,7 +108,7 @@ export default function Achievement() {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="clock-heading">
           <p className="folio-index achievement-index">Achievements</p>
-          <h2 id="achievement-heading" ref={heading}>Let’s go back in time.</h2>
+          <h2 id="achievement-heading">Let’s go back in time.</h2>
         </div>
         <RollingYear year={selected.date} />
         <div className="clock-controls">
