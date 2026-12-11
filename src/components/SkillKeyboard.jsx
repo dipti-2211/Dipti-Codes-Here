@@ -127,7 +127,7 @@ export default function SkillKeyboard() {
       className="relative flex h-screen w-full flex-col items-center"
     >
       <p className="folio-index">
-        <b>04</b> Technical expertise
+        Technical expertise
       </p>
       <h2 className="text-white text-center font-bold">Skills</h2>
       <LazyMount className="w-full min-h-0 flex-1" rootMargin={mobile ? "150px 0px" : "600px 0px"} unmountWhenFar={mobile}>

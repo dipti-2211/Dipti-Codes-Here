@@ -2,6 +2,16 @@
 // the camera, so a stationary or offscreen timeline doesn't run a drawing loop.
 export function createClockDial(canvas) {
   const ctx = canvas.getContext("2d");
+  const majorTicks = new Path2D(), minorTicks = new Path2D();
+  for (let tick = 0; tick < 60; tick++) {
+    const major = tick % 5 === 0;
+    const path = major ? majorTicks : minorTicks;
+    const inset = major ? .922 : .971;
+    const angle = tick * Math.PI / 30;
+    const x = Math.cos(angle), y = Math.sin(angle);
+    path.moveTo(x, y);
+    path.lineTo(x * inset, y * inset);
+  }
   let width = 0, height = 0;
   return {
     resize() {
@@ -28,19 +38,15 @@ export function createClockDial(canvas) {
         ctx.strokeStyle = `rgba(232,213,191,${alpha*.16})`;
         ctx.lineWidth = .7;
         ctx.beginPath(); ctx.arc(0, 0, radius, 0, 2*Math.PI); ctx.stroke();
-        for (const major of [false, true]) {
-          ctx.beginPath();
-          ctx.lineWidth = major ? Math.max(.7, radius*.004) : .6;
-          ctx.strokeStyle = `rgba(232,213,191,${alpha*(major ? .29 : .13)})`;
-          for (let tick = 0; tick < 60; tick++) {
-            if ((tick % 5 === 0) !== major) continue;
-            const angle = tick * Math.PI / 30;
-            const x = Math.cos(angle)*radius, y = Math.sin(angle)*radius;
-            const inset = major ? .922 : .971;
-            ctx.moveTo(x, y); ctx.lineTo(x*inset, y*inset);
-          }
-          ctx.stroke();
-        }
+        ctx.save();
+        ctx.scale(radius, radius);
+        ctx.lineWidth = .6 / radius;
+        ctx.strokeStyle = `rgba(232,213,191,${alpha * .13})`;
+        ctx.stroke(minorTicks);
+        ctx.lineWidth = Math.max(.7 / radius, .004);
+        ctx.strokeStyle = `rgba(232,213,191,${alpha * .29})`;
+        ctx.stroke(majorTicks);
+        ctx.restore();
         ctx.rotate(level + progress * 1.6);
         ctx.strokeStyle = `rgba(229,206,177,${alpha*.10})`;
         ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(radius*.52,0); ctx.stroke();

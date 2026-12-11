@@ -100,6 +100,13 @@
 .name-line > span {
   display: block;
 }
+/* Allow for the display face's descenders while the two lines rise. */
+.is-entering .name-line {
+  clip-path: inset(-.12em -.12em -.18em -.08em);
+}
+.is-entering .name-line > span {
+  transform-origin: 0 100%;
+}
 .name-line + .name-line {
   color: var(--hero-accent);
   margin-top: .07em;
@@ -155,21 +162,6 @@
   );
   opacity: var(--opening-opacity, 1);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .photograph::before {
-    animation: studio-exposure 3.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-  }
-  @keyframes studio-exposure {
-    from {
-      transform: translateX(-8%);
-      filter: brightness(0.6);
-    }
-    to {
-      transform: none;
-      filter: brightness(1);
-    }
-  }
-}
 @media (max-width: 700px) {
   .opening-role {
     top: 22px;
@@ -199,14 +191,6 @@
     sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.17em;
-}
-.folio-index b {
-  font:
-    normal clamp(1.85rem, 4vw, 4rem) / 1 Instrument,
-    Georgia,
-    serif;
-  color: #aaa69e;
-  letter-spacing: -0.045em;
 }
 :where(.folio-masthead, .portrait-story, #contact)
   :focus-visible {
@@ -257,52 +241,7 @@
     --subject-y: 0.11;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .name-line > span {
-    animation: name-in 1.14s cubic-bezier(0.19, 1, 0.28, 1) both;
-  }
-  .name-line:nth-child(2) > span {
-    animation-name: surname-in;
-    animation-delay: 0.17s;
-  }
-  .opening-copy p > span {
-    animation: intro-in 0.76s ease-out 0.48s both;
-  }
-  .opening-copy p > span:nth-child(2) {
-    animation-delay: 0.57s;
-  }
-  .opening-copy p > span:nth-child(3) {
-    animation-delay: 0.66s;
-  }
-  @keyframes intro-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.45em);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes name-in {
-    from {
-      transform: translateX(-0.14em);
-      clip-path: inset(-10% 100% -25% 0);
-    }
-    to {
-      clip-path: inset(-10% -2% -25% 0);
-    }
-  }
-  @keyframes surname-in {
-    from {
-      transform: translateX(0.14em);
-      clip-path: inset(-10% 0 -25% 100%);
-    }
-    to {
-      clip-path: inset(-10% 0 -25% -2%);
-    }
-  }
-}
+
 .folio-masthead {
   translate: 0 var(--nav-lift, 0);
   opacity: var(--nav-ink, 1);

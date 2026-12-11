@@ -1,3 +1,5 @@
+export const resumeUrl = "https://drive.google.com/file/d/17RocQOvpyXzYUlnz8Jb9a1e4td7qmKsE/view?usp=drivesdk";
+
 export const projects = [
   {
     "name": "WayMate",
@@ -173,9 +175,9 @@ export const projects = [
   },
   {
     "name": "Automations",
-    "featuredSummary": "Start an n8n workflow in chat and send its response through Gmail.",
-    "description": "A chat message starts a job-role workflow in n8n. A Groq-powered agent uses conversation memory to keep track of the request and can send its response through Gmail.",
-    "image": "/assets/work-films/automations.jpg",
+    "featuredSummary": "Ask a job-role assistant to calculate pay and reply in chat.",
+    "description": "A chat-triggered job-role assistant built with n8n. In this demo a local Llama model uses the Calculator tool to work out weekly pay and returns the result in chat. The original workflow connects to Groq and Gmail.",
+    "image": "/assets/projects/n8n-job-workflow.png",
     "tags": [
       {
         "name": "n8n",
@@ -191,7 +193,7 @@ export const projects = [
       }
     ],
     "slug": "automations",
-    "case_study_link": "/case-studies/automations.html",
+    "source_code_link": "https://github.com/dipti-2211/n8n-Automations",
     "category": "Workflow automation",
     "features": [
       "Input — the chat trigger starts a run with the incoming message.",

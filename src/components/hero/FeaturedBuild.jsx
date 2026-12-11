@@ -48,7 +48,7 @@ export default function FeaturedBuild() {
           </span>
         </div>
         <div className="feature-heading">
-          <a className="feature-reveal" href={project.case_study_link || project.source_code_link}>
+          <a target="_blank" rel="noopener noreferrer" className="feature-reveal" href={project.case_study_link || project.source_code_link}>
             {project.name}<span aria-hidden="true">↗</span>
           </a>
         </div>

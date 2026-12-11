@@ -13,7 +13,6 @@ const typeToSound = {
   notification: "notification",
   success: "notification",
   error: "notification",
-  magic: "magic",
   click: "click",
 };
 

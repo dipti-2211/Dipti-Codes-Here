@@ -17,7 +17,6 @@
   margin-bottom: clamp(1.8rem, 4vw, 4.3rem);
 }
 .contact-intro .folio-index { margin: 0 0 clamp(1.2rem, 2vw, 2rem); color: #cecec2; }
-.contact-intro .folio-index b { color: #a5a598; }
 .contact-intro h2 { margin: 0; font-size: clamp(4.5rem, 9.5vw, 10rem); }
 .contact-intro h2 > span {
   display: block;
@@ -226,6 +225,6 @@
   .contact-field input { height: 44px; }
   .contact-field textarea { height: 4.4rem; }
   .contact-actions { flex-wrap: wrap; gap: 12px 8px; }
-  .contact-actions nav { gap: 3px; }
+  .contact-actions nav { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
   .contact-send { padding-inline: .95em; gap: .35em; font-size: .86rem; }
 }

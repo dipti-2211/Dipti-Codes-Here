@@ -25,6 +25,7 @@ export function attachPortraitInk(stage, canvas, pick, invalidate) {
 
   function clear() {
     pending = null;
+    if (!tip && !trail.length && !frame) return;
     tip = null;
     trail.length = 0;
     cancelAnimationFrame(frame);

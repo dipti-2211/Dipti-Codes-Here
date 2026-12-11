@@ -2,7 +2,7 @@
   "name": "dipti-singh-portfolio",
   "private": true,
   "version": "2.0.0",
-  "description": "Dipti Singh’s portfolio of AI and backend projects",
+  "description": "Dipti Singh\u2019s portfolio of AI and backend projects",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173",
@@ -12,17 +12,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-three/drei": "^9.56.24",
-    "@react-three/fiber": "^8.11.1",
     "@splinetool/react-spline": "^4.0.0",
     "@splinetool/runtime": "^1.9.3",
     "clsx": "2.1.1",
-    "framer-motion": "^9.1.7",
     "gsap": "^3.12.5",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.5.0",
-    "react-vertical-timeline-component": "^3.6.0",
     "three": "^0.149.0"
   },
   "devDependencies": {

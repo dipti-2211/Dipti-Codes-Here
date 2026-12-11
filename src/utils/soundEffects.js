@@ -9,7 +9,6 @@ class SoundEffects {
   init() {
     // Preload sound files
     this.loadSound("notification", "/assets/sounds/notification.mp3");
-    this.loadSound("magic", "/assets/sounds/magic.mp3");
     this.loadSound("click", "/assets/sounds/click.mp3");
   }
 
@@ -45,26 +44,9 @@ class SoundEffects {
     });
   }
 
-  mute() {
-    this.isMuted = true;
-  }
-
-  unmute() {
-    this.isMuted = false;
-  }
-
   toggleMute() {
     this.isMuted = !this.isMuted;
     return this.isMuted;
-  }
-
-  // Specific sound effect methods
-  playNotification() {
-    this.play("notification");
-  }
-
-  playMagic() {
-    this.play("magic");
   }
 
   playClick() {

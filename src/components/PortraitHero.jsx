@@ -45,7 +45,8 @@ export default function PortraitHero() {
           <canvas className="portrait-scene" aria-hidden="true" />
         </div>
         <div className="opening-role">
-          AI &amp; backend developer <span>Kolkata, India</span>
+          BUILDING INTELLIGENT SYSTEMS
+          <span>AI · ENGINEERING · AUTOMATION</span>
         </div>
         <div className="opening-copy">
           <h1 aria-label="Dipti Singh">
@@ -57,9 +58,9 @@ export default function PortraitHero() {
             </span>
           </h1>
           <p>
-            <span>I build AI that reads technical manuals,</span>{" "}
-            <span>finds the right passage, and shows its source.</span>{" "}
-            <span>I design the backend that makes it work.</span>
+            <span>I build intelligent systems that solve real-world problems.</span>{" "}
+            <span>From AI applications to scalable backends,</span>{" "}
+            <span>I turn complex ideas into functional products.</span>
           </p>
         </div>
         <FeaturedBuild />

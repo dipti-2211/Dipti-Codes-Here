@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import { attachPortraitInk } from "./portraitInk";
+import { playLandingEntrance } from "./landingEntrance";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -63,6 +64,10 @@ export default function usePhotographicStory(ref) {
     const ink = sheet.querySelector(".portrait-ink");
     const canvas = root.querySelector(".portrait-scene");
     const masthead = document.querySelector(".folio-masthead");
+    const entrance = new AbortController();
+    const entered = playLandingEntrance(root, masthead, entrance);
+    const overviewLabel = overview.querySelector(".overview-label");
+    const resumeLink = overview.querySelector("a");
     const flow = window.matchMedia(
       "(prefers-reduced-motion: reduce), (max-height: 579px), (max-width: 700px) and (max-height: 619px)",
     );
@@ -101,7 +106,7 @@ export default function usePhotographicStory(ref) {
         mouseX = 0,
         mouseY = 0;
       const playhead = { progress: 0 };
-      let lastProgress, lastFrame, timeline;
+      let lastProgress, lastFrame, timeline, lastParagraphWidth, lastParagraphFont;
       function measure() {
         if (!active) return;
         const bounds = stage.getBoundingClientRect(),
@@ -118,8 +123,15 @@ export default function usePhotographicStory(ref) {
           photoX: Number(styles.getPropertyValue("--subject-x")),
           photoY: Number(styles.getPropertyValue("--subject-y")),
         };
-        overview.querySelectorAll(".overview-body p").forEach(maskParagraph);
-        lines = [...overview.querySelectorAll(".line-mask > span")];
+        const paragraphs = overview.querySelectorAll(".overview-body p");
+        const width = paragraphs[0].getBoundingClientRect().width;
+        const font = getComputedStyle(paragraphs[0]).font;
+        if (width !== lastParagraphWidth || font !== lastParagraphFont) {
+          paragraphs.forEach(maskParagraph);
+          lines = [...overview.querySelectorAll(".line-mask > span")];
+          lastParagraphWidth = width;
+          lastParagraphFont = font;
+        }
         lastProgress = undefined;
         timeline?.scrollTrigger.refresh();
         schedule();
@@ -132,7 +144,8 @@ export default function usePhotographicStory(ref) {
         const p = playhead.progress;
         const moving =
           Math.abs(targetX - mouseX) + Math.abs(targetY - mouseY) > 0.001;
-        if (lastProgress === p && !moving) return;
+        const scrolled = lastProgress !== p;
+        if (!scrolled && !moving) return;
         mouseX = moving ? mix(mouseX, targetX, 0.2) : targetX;
         mouseY = moving ? mix(mouseY, targetY, 0.2) : targetY;
         lastProgress = p;
@@ -195,6 +208,8 @@ export default function usePhotographicStory(ref) {
           subject.style.cssText = placement;
           ink.style.cssText = placement;
         }
+        if (moving && p < 0.91) schedule();
+        if (!scrolled) return;
         words.forEach((word, i) => {
           word.style.transform = `translate3d(${(i ? 1 : -1) * separate * w * 0.28}px,0,0)`;
           word.style.opacity = 1 - phase(p, 0.12, 0.39);
@@ -214,7 +229,7 @@ export default function usePhotographicStory(ref) {
         if (p >= 0.98 && document.activeElement === anchor) {
           heading.focus({ preventScroll: true });
         }
-        overview.querySelector(".overview-label").style.opacity = phase(
+        overviewLabel.style.opacity = phase(
           p,
           0.65,
           0.755,
@@ -223,14 +238,13 @@ export default function usePhotographicStory(ref) {
           const start = 0.65 + (i / Math.max(lines.length - 1, 1)) * 0.16;
           line.style.transform = `translateY(${(1 - phase(p, start, start + 0.15)) * 115}%)`;
         });
-        overview.querySelector("a").style.opacity = phase(p, 0.84, 0.95);
-        if (moving && p < 0.91) schedule();
+        resumeLink.style.opacity = phase(p, 0.84, 0.95);
       }
       function schedule() {
         if (!raf && active) raf = requestAnimationFrame(paint);
       }
       function pointer(e) {
-        if (!fine.matches) return;
+        if (!fine.matches || playhead.progress >= .91) return;
         targetX = (e.clientX / metrics.w) * 2 - 1;
         targetY = 1 - (e.clientY / metrics.h) * 2;
         schedule();
@@ -272,15 +286,18 @@ export default function usePhotographicStory(ref) {
       const observer = new ResizeObserver(measure);
       observer.observe(stage);
       observer.observe(slot);
-      document.fonts.ready.then(measure);
+      document.fonts.ready.then(() => { lastParagraphFont = undefined; measure(); });
       stage.addEventListener("pointermove", pointer);
       stage.addEventListener("pointerleave", center);
       // Three r149 reads image.width/height when allocating texture storage.
       const portrait = new Image();
       portrait.src = subject.currentSrc || subject.src;
-      Promise.all([import("./photographicScene"), portrait.decode()])
-        .then(([module]) => {
-          if (!active) return;
+      entered.then(() => {
+        if (active) return Promise.all([import("./photographicScene"), portrait.decode()]);
+      })
+        .then(result => {
+          if (!active || !result) return;
+          const [module] = result;
           scene = module.createPhotographicScene(canvas, portrait, ink);
           if (!scene) return;
           brushScene = scene;
@@ -336,6 +353,7 @@ export default function usePhotographicStory(ref) {
     anchor.addEventListener("focus", focusStaticOverview);
     flow.addEventListener("change", setup);
     return () => {
+      entrance.abort();
       detachInk();
       flow.removeEventListener("change", setup);
       anchor.removeEventListener("focus", focusStaticOverview);

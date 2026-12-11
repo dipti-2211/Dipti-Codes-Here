@@ -21,11 +21,10 @@ const chapters = [
     { project: "command", film: "command-route", action: "Case study", extra: "Website", size: "small" },
   ] },
   { name: "vision", panels: [
-    { project: "vision", image: "vision", action: "Case study", size: "small" },
-    { project: "vision", film: "vision", action: "Website" },
+    { project: "vision", film: "vision", action: "Case study", extra: "Website" },
   ] },
   { name: "automations", panels: [
-    { project: "automations", film: "automations", action: "Case study" },
+    { project: "automations", film: "job-role-chat", poster: true, action: "Case study" },
   ] },
 ];
 
@@ -46,12 +45,9 @@ function WorkPanel({ panel, reduced }) {
   const [hidden, setHidden] = useState(document.hidden);
   const [failed, setFailed] = useState(false);
   const running = enabled && visible && !hidden;
-  const poster = panel.image ? "/assets/projects/" + panel.image + ".jpg" : "/assets/work-films/" + panel.film + ".jpg";
+  const poster = panel.film && !panel.poster ? "/assets/work-films/" + panel.film + ".jpg" : project.image;
   const src = "/assets/work-films/" + panel.film + ".webm";
   const href = linkFor(project, panel.action);
-  const automate = project.slug === "automations";
-  const toggle = automate ? "Trigger" : "Preview";
-
 
   useEffect(() => {
     if (!panel.film) return;
@@ -106,11 +102,11 @@ function WorkPanel({ panel, reduced }) {
   return <div className={'work-slot slot-' + (panel.size || 'large')} data-project={panel.project}>
     <article ref={ref} className="work-panel" aria-label={project.name + " " + panel.action}>
       <div className="work-meta">
-        {panel.film && !failed && <button type="button" aria-label={toggle + " " + project.name} aria-pressed={playing} onClick={toggleFilm}>
-          {toggle}<span className="work-switch" aria-hidden="true"><i /></span>
+        {panel.film && !failed && <button type="button" aria-label={"Preview " + project.name} aria-pressed={playing} onClick={toggleFilm}>
+          Preview<span className="work-switch" aria-hidden="true"><i /></span>
         </button>}
       </div>
-      <a href={href} className="work-picture" aria-label={panel.action + " — " + project.name}>
+      <a target="_blank" rel="noopener noreferrer" href={href} className="work-picture" aria-label={panel.action + " — " + project.name}>
         {panel.film && !failed ? <video ref={video} muted playsInline loop preload="none" aria-hidden="true"
           src={near ? src : undefined} poster={poster}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
@@ -121,8 +117,8 @@ function WorkPanel({ panel, reduced }) {
       <div className="work-caption"><h3>{project.name}</h3><span>{project.category}</span></div>
       {panel.action === "Case study" && <p className="work-abstract">{project.description}</p>}
       <div className="work-links">
-        <a href={href}>{panel.action} ↗</a>
-        {panel.extra && <a href={linkFor(project, panel.extra)}>{panel.extra} ↗</a>}
+        <a target="_blank" rel="noopener noreferrer" href={href}>{panel.action} ↗</a>
+        {panel.extra && <a target="_blank" rel="noopener noreferrer" href={linkFor(project, panel.extra)}>{panel.extra} ↗</a>}
       </div>
     </article>
   </div>;
@@ -153,6 +149,12 @@ export default function Works() {
           scaleY: 0, ease: "power2.out",
           scrollTrigger: { trigger: slot, start: "top 98%", end: "center 68%", scrub: .45, invalidateOnRefresh: true },
         });
+        if (slot.matches('[data-project="vision"], [data-project="automations"]')) {
+          gsap.from(panel.querySelectorAll(".work-caption, .work-abstract, .work-links"), {
+            y: 22, opacity: .65, stagger: .09, duration: .55, ease: "power2.out",
+            scrollTrigger: { trigger: panel.querySelector(".work-caption"), start: "top 98%", once: true },
+          });
+        }
       }
     }, section);
     return () => context.revert();
@@ -161,7 +163,7 @@ export default function Works() {
     if (location.hash === "#projects") section.current?.scrollIntoView({ behavior: "instant" });
   }, []);
   return <section id="projects" className="work-gallery" ref={section} aria-labelledby="work-heading">
-    <p className="folio-index"><b>03</b> Selected work</p>
+    <p className="folio-index">Selected work</p>
     <h2 id="work-heading" className="work-heading" aria-label="Projects">
       {Array.from("Projects").map((letter, i) => <span aria-hidden="true" key={i}>{letter}</span>)}
     </h2>

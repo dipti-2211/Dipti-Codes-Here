@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { FiArrowUpRight, FiMail } from "react-icons/fi";
+import { FiArrowUpRight, FiFileText, FiMail } from "react-icons/fi";
+import { SiCodechef, SiLeetcode } from "react-icons/si";
+import { resumeUrl } from "../constants";
 import useSoundCue from "../reactbits/hooks/useSoundCue";
 import "./contact.css";
 
@@ -8,6 +10,9 @@ const contacts = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/dipti-singh-3b0274309/", Icon: FaLinkedin },
   { label: "Email Dipti", href: "mailto:diptisingh11103@gmail.com", Icon: FiMail },
   { label: "GitHub", href: "https://github.com/dipti-2211", Icon: FaGithub },
+  { label: "Résumé", href: resumeUrl, Icon: FiFileText },
+  { label: "CodeChef", href: "https://www.codechef.com/users/dipti2211", Icon: SiCodechef },
+  { label: "LeetCode", href: "https://leetcode.com/u/dipti2211/", Icon: SiLeetcode },
 ];
 const emptyForm = { name: "", email: "", message: "" };
 
@@ -87,7 +92,7 @@ export default function Contact() {
       <div className="contact-inner">
         <header className="contact-intro" data-reveal>
           <div>
-            <p className="folio-index"><b>05</b> Contact</p>
+            <p className="folio-index">Contact</p>
             <h2 id="contact-heading">
               <span><span>Let’s work</span></span>{" "}
               <span><em>together.</em></span>
@@ -128,7 +133,7 @@ export default function Contact() {
           <footer className="contact-actions">
             <nav aria-label="Contact Dipti">
               {contacts.map(({ label, href, Icon }) => (
-                <a key={href} href={href} aria-label={label} title={label}>
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
                   <Icon aria-hidden="true" focusable="false" />
                 </a>
               ))}

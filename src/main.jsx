@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { MotionConfig } from "framer-motion";
 import AudioProvider from "./reactbits/context/ReactBitsAudioProvider";
 import Navbar from "./components/Navbar";
 import PortraitHero from "./components/PortraitHero";
@@ -24,31 +23,29 @@ function App() {
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <MotionConfig reducedMotion="user">
-      <AudioProvider>
-        <div className="relative z-0" style={{ backgroundColor: "#090909" }}>
-          <a
-            className="sr-only focus:not-sr-only focus:fixed z-50"
-            href="#hero"
-          >
-            Skip to content
-          </a>
-          <Navbar />
-          <main className="relative">
-            <PortraitHero />
+    <AudioProvider>
+      <div className="relative z-0" style={{ backgroundColor: "#090909" }}>
+        <button type="button"
+          className="sr-only focus:not-sr-only focus:fixed z-50"
+          onClick={() => document.getElementById("main-content")?.focus()}
+        >
+          Skip to content
+        </button>
+        <Navbar />
+        <main id="main-content" tabIndex={-1} className="relative">
+          <PortraitHero />
 
-            <Achievement />
-            <Works />
-            <SkillKeyboard />
-            <div id="contact">
-              <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
-                <Contact />
-              </Suspense>
-            </div>
-          </main>
-        </div>
-      </AudioProvider>
-    </MotionConfig>
+          <Achievement />
+          <Works />
+          <SkillKeyboard />
+          <div id="contact">
+            <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+              <Contact />
+            </Suspense>
+          </div>
+        </main>
+      </div>
+    </AudioProvider>
   );
 }
 

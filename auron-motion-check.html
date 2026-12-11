@@ -2,7 +2,7 @@
 import {Application} from '/node_modules/@splinetool/runtime/build/runtime.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function render(){
- const app=new Application(scene);await app.load('/assets/auron-robot.spline');app.setSize(520,520);
+ const app=new Application(scene);await app.load('/tools/media/auron-robot.spline');app.setSize(520,520);
  await wait(1400);
  if(location.search.includes('film')){
   const c=document.createElement('canvas');c.width=c.height=520;
