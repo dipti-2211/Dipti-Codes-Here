@@ -1,9 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { FiVolume2, FiVolumeX } from "react-icons/fi";
 import { SKILLS } from "../constants/skills";
 import useMediaQuery from "../utils/useMediaQuery";
-import useSoundCue from "../reactbits/hooks/useSoundCue";
 import { bindSkillKeys } from "./bindSkillKeys";
 import { skillKeys } from "./skillKeyLayout";
 import LazyMount from "./ui/LazyMount";
@@ -14,7 +12,7 @@ const Spline = lazy(() => import("@splinetool/react-spline"));
 const keyRestHeight = 25;
 const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 };
 
-function KeyboardScene({ mobile }) {
+function KeyboardScene({ mobile, onSelect }) {
   const [app, setApp] = useState(null);
   const [announcement, setAnnouncement] = useState("");
   const inView = useRef(false);
@@ -31,10 +29,14 @@ function KeyboardScene({ mobile }) {
 
   const select = useCallback(name => {
     focused.current = skillKeys.findIndex(([, id]) => id === name);
+    if (onSelect) {
+      onSelect(name);
+      return;
+    }
     show(name);
     const skill = SKILLS[name];
     setAnnouncement(skill.label + ". " + skill.shortDescription);
-  }, [show]);
+  }, [onSelect, show]);
 
   useEffect(() => {
     if (!app) return;
@@ -62,7 +64,7 @@ function KeyboardScene({ mobile }) {
     if (!app) return;
     const keyboard = app.findObjectByName("keyboard");
     if (!keyboard) return;
-    app.findObjectByName("text-mobile").visible = mobile;
+    app.findObjectByName("text-mobile").visible = false;
     app.findObjectByName("text-desktop").visible = !mobile;
     const mobileScale = () => Math.min(.24, container.current.clientWidth / 3250);
     const size = mobile ? mobileScale() : 0.33;
@@ -136,7 +138,8 @@ function KeyboardScene({ mobile }) {
       focusedKey: element => element === container.current || element === canvas
         ? skillKeys[focused.current][1] : undefined,
       selectKey: select,
-      clearSelection: () => show(),
+      selectOnActivation: mobile,
+      clearSelection: mobile ? undefined : () => show(),
       isWideKey: name => keys.get(name)?.wide,
       ownsSceneEvents: true,
       reduced,
@@ -175,30 +178,32 @@ function KeyboardScene({ mobile }) {
   return <div ref={container} className="w-full h-full" tabIndex={0} role="group" aria-label="3D skill keyboard"
     aria-description="Use the arrow keys to choose a skill, then Enter or Space to press its key."
     onKeyDown={navigate}>
-    <output className="sr-only" aria-live="polite">{announcement}</output>
-    <Spline onLoad={setApp} scene="/assets/skills-keyboard.spline"><SkillKeypad /></Spline>
+    {!mobile && <output className="sr-only" aria-live="polite">{announcement}</output>}
+    <Spline onLoad={setApp} scene="/assets/skills-keyboard.spline"><SkillKeypad onSelect={onSelect} /></Spline>
   </div>;
 }
 
 export default function SkillKeyboard() {
-  const mobile = useMediaQuery("(max-width: 768px)");
-  const { muted, toggleMute } = useSoundCue();
+  const mobile = useMediaQuery("(max-width: 768px), (max-width: 950px) and (max-height: 575px) and (pointer: coarse)");
+  const [selected, setSelected] = useState(null);
+  const skill = SKILLS[selected];
+  const onSelect = mobile ? setSelected : undefined;
+  const fallback = <SkillKeypad onSelect={onSelect} />;
   return (
     <section
       id="skills"
-      className="relative flex h-screen w-full flex-col items-center"
+      className={`relative flex h-screen w-full flex-col items-center${mobile ? " skills-compact" : ""}`}
     >
       <p className="folio-index">
         AREAS OF EXPERTISE
       </p>
       <h2 className="text-white text-center font-bold">Skills</h2>
-      <button type="button" className="skills-sound-toggle" aria-label="Sound effects" aria-pressed={!muted}
-        title={muted ? "Unmute sound effects" : "Mute sound effects"} onClick={toggleMute}>
-        {muted ? <FiVolumeX aria-hidden="true" /> : <FiVolume2 aria-hidden="true" />}
-      </button>
+      {mobile && <output className="skills-selection" aria-live="polite" aria-atomic="true">
+        {skill && <><strong>{skill.label}</strong><span>{skill.shortDescription}</span></>}
+      </output>}
       <LazyMount className="w-full min-h-0 flex-1" rootMargin={mobile ? "150px 0px" : "600px 0px"} unmountWhenFar={mobile}>
-        <SceneBoundary fallback={<SkillKeypad />}>
-          <Suspense fallback={<SkillKeypad />}><KeyboardScene mobile={mobile} /></Suspense>
+        <SceneBoundary fallback={fallback}>
+          <Suspense fallback={fallback}><KeyboardScene mobile={mobile} onSelect={onSelect} /></Suspense>
         </SceneBoundary>
       </LazyMount>
       <details className="skill-list">

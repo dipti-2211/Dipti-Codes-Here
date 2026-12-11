@@ -37,7 +37,7 @@ For a Git-based deployment, include the new source, media, public files and lock
 | A project's name, summary, description, cover, category, repository, demo, or case-study destination | [src/constants/index.js](src/constants/index.js), `projects` | [Project records and recipes](#project-records-and-recipes) |
 | Which projects appear, their order, card size, spacing, or the clips they play | [Works.jsx](src/components/Works.jsx), `chapters` and `WorkPanel` | [Projects gallery](#projects-gallery) |
 | The space above Vision, between project chapters, or between two phone cards | [work-gallery.css](src/components/work-gallery.css), chapter sibling selectors and the mobile flex gap | [Gallery spacing](#gallery-spacing) |
-| The row of project thumbnails under the hero, its default selection, tilt, or hover text | [FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx), `builds` | [Featured build](#featured-build) |
+| The row of project thumbnails under the hero, its default selection, tilt, or links | [FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx), `builds` | [Featured build](#featured-build) |
 | The signature, name, top-right tagline, first paragraph, or page title | [Navbar.jsx](src/components/Navbar.jsx), [PortraitHero.jsx](src/components/PortraitHero.jsx), [index.html](index.html) | [Page structure](#page-structure) |
 | The opening animation or the time before the photo appears | [landingEntrance.js](src/components/hero/landingEntrance.js), `playLandingEntrance` | [Landing entrance](#landing-entrance) |
 | The portrait zoom, framing, scroll distance, name split, or About reveal | [threshold.css](src/components/threshold.css), [usePhotographicStory.js](src/components/hero/usePhotographicStory.js), `paint` | [Portrait zoom and About](#portrait-zoom-and-about) |
@@ -58,7 +58,7 @@ For a Git-based deployment, include the new source, media, public files and lock
 | --- | --- | --- |
 | App shell | `AudioProvider` → wrapper | Skip-to-content button focuses `main#main-content[tabindex="-1"]`. The wrapper has an inline dark background. GSAP, CSS, Web Animations, video, and Spline each handle motion preferences separately. |
 | Masthead | `Navbar` → `.folio-masthead .signature` | Fixed signature opens `#hero` in a new tab. The header ignores pointer input except on its link. Difference blending keeps it visible across backgrounds. The hero drives its opacity and lift. |
-| Opening and About | `PortraitHero#hero` contains the separate `#about` anchor, sticky stage, portrait, opening copy, featured deck, and `About` | About is the destination of the portrait scroll. Its heading is `#overview-heading`. Both live within one continuous stage. |
+| Opening and About | `PortraitHero#hero` contains the `#about` anchor, portrait, opening copy, desktop featured deck, and `About` | The portrait zoom leads into `#overview-heading`. The phone layout uses a shorter scroll distance. |
 | Timeline | `Achievement` → `#achievements` | Scroll highlights each milestone and plays the rotary tick at 40% by default. |
 | Project gallery | `Works` → `#projects` | Independent selection and layout of panels. Its mount effect scrolls to the section whenever the initial hash is `#projects`. |
 | Skills | `SkillKeyboard` → `#skills` | The anchor and accessible skills list mount immediately. Opening `/#skills` scrolls to the keyboard after React mounts, which also starts loading the scene. |
@@ -74,7 +74,7 @@ The six records in [src/constants/index.js](src/constants/index.js) supply conte
 | --- | --- |
 | `slug` | Stable identity for lookup, featured keys and order, gallery `data-project` styling and selected caption animations. A slug rename needs a reference sweep. |
 | `name`, `category` | Name on hero buttons, selected heading, gallery captions, and accessible labels. Category is the small gallery caption. |
-| `featuredSummary`, `description` | Short sentence in the hero's live region. The longer description appears below gallery panels whose primary action is exactly `"Case study"`. |
+| `description` | Appears below gallery panels whose primary action is exactly `"Case study"`. |
 | `image` | Public URL of the hero thumbnail. Also the poster when a panel uses `poster: true`, and the image for a still-only panel. |
 | `case_study_link`, `source_code_link` | The featured heading and gallery Case study link use `case_study_link || source_code_link`. Supply a reachable destination. |
 | `live_demo_link` | Gallery actions other than the exact string `"Case study"` use this field, including `"Watch demo"` and `"Website"`. Add such an action only when the URL exists. |
@@ -92,7 +92,6 @@ The following example adds one still-image project to both views. Replace the sa
      slug: "atlas",
      name: "Atlas",
      category: "Mapping application",
-     featuredSummary: "Compare walking routes on one map.",
      description: "Atlas compares walking routes by distance and elevation.",
      image: "/assets/projects/atlas.jpg",
      case_study_link: "/case-studies/atlas.html",
@@ -118,12 +117,12 @@ The following example adds one still-image project to both views. Replace the sa
    ```
 
 5. For a preview, add `public/assets/work-films/atlas-demo.webm` and set `film: "atlas-demo"` on the panel. Supply `atlas-demo.jpg` in that same folder, or add `poster: true` to reuse the record's cover. For a second outbound link, set `extra: "Website"` and fill in `live_demo_link`. The Preview button controls playback inside the page. The image and action links open the chosen destination.
-6. Check the first-screen deck at phone width after the count increases. Open the new project from both views, scroll past and back, and check the desktop grid and mobile stack. For a film, test Preview, autoplay with normal motion, and manual playback with reduced motion.
+6. Check the first-screen deck at desktop width after the count increases. Open the new project from the gallery on both layouts. For a film, test Preview, autoplay with normal motion, and manual playback with reduced motion.
 
 ### Remove, hide, reorder, or replace a project
 
 - **Gallery only.** Remove its panel objects from `chapters`. Delete an empty chapter and its dedicated spacing rules. A one-panel chapter can match both `:first-child` and `:last-child`. Give the survivor an explicit span. Example: removing Command Centre leaves Echo as the first and last child of `.chapter-echo`, whose last-child rule currently places the small right panel.
-- **Hero only.** Filter the desired subset when constructing `builds` in [FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx). The dots, buttons, keyboard wrapping, and grid count derive from that array. Keep a valid selected item or add an empty-state branch to both the deck and its hero consumers.
+- **Hero only.** Filter the desired subset when constructing `builds` in [FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx). The cards, keyboard wrapping, and grid count derive from that array.
 - **Everywhere.** Remove panels referencing the slug, then the record. Check the Auron-first filter, `data-project` selectors, targeted caption animation, chapter adjacency rules, and case-study cross-links. Search both slug and media basename before deleting a shared film or cover. A static case-study page may still have incoming links or use that same media.
 - **Order.** Reorder `chapters` or their nested `panels` for the gallery. Reorder `projects` for the deck's non-Auron order. Edit the `builds` filter to choose another default. For a slug rename, search the old slug in `src` and `public/case-studies`. File basenames can stay as they are while their URLs still resolve.
 - **Copy, images, and destinations.** A title, summary, or link edit usually needs only the data record. A cover edit changes the deck and cover-based posters. To replace the screenshot on a film with its own poster, replace the matching JPG or set `poster: true`. Case-study HTML has independent copy, media URLs, and outbound links.
@@ -180,11 +179,11 @@ To adjust a single transition, edit its desktop declaration or its override insi
 
 ## Featured build
 
-[FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx) and [featured-build.css](src/components/hero/featured-build.css) implement the deck. `selected` is an index into `builds`. Non-touch pointer entry, focus, or click selects a project. Arrow Left/Right wrap, Home/End focus the ends, and the focus handler updates selection. The card is a button. The large title next to it is the outbound link. The progress marks and screen-reader announcement follow the selected project.
+[FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx) and [featured-build.css](src/components/hero/featured-build.css) implement the desktop deck. Non-touch pointer entry and keyboard focus highlight the card. Arrow Left/Right wrap and Home/End focus the ends. Each card opens the project's case study or source link in a new tab.
 
-- **Size and position.** `--deck-height` on `.story-stage` reserves the bottom of the opening viewport and constrains the copy above it. Desktop uses `clamp(118px, 16svh, 166px)`, ≤700px uses 125px with info over thumbnails, short wide screens use 94px. `--project-count` sets equal grid columns. Adjust labels, card inset, or mobile layout if a longer name wraps.
-- **Tilt and pop.** The buttons stay in place. Only `.feature-art` moves inside a 600px perspective. Default artwork sits at Z −15px, Y +3px with −17° Y and −4° Z rotation. `[aria-pressed="true"]` raises it to Z +18px, Y −3px, straightens it, scales to 1.035, and changes border, brightness and shadow. Images remain grayscale. Edit the two transform rules and their transitions for a different effect.
-- **Copy and handoff.** The heading and description use masked `.feature-reveal` elements. On selection GSAP moves them from 72% below and .25 opacity over .32s with .025s stagger. Reduced motion skips this tween and the artwork transitions. The parent story fades the whole deck with `--opening-opacity` and makes it inert at 20% scroll progress. If removing the deck, update the hero entrance and story selectors that expect it.
+- **Size and position.** `--deck-height` on `.story-stage` reserves the bottom of the viewport and constrains the copy above it. The height uses `clamp(118px, 16svh, 166px)` or 94px on short, wide screens. `--project-count` sets equal columns in the centered row. The strip uses a translucent gradient and backdrop blur behind the cards.
+- **Tilt and pop.** The link areas stay in place. Only `.feature-art` moves inside a 600px perspective. Default artwork sits at Z −15px, Y +3px with −17° Y and −4° Z rotation. `[data-current="true"]` raises it to Z +18px, Y −3px, straightens it, scales to 1.035, and changes border, brightness and shadow. Images remain grayscale. Reduced motion skips the artwork transitions.
+- **Handoff.** The parent story fades the deck with `--opening-opacity` and makes it inert at 20% scroll progress.
 
 ## Landing entrance
 
@@ -207,15 +206,15 @@ The starting print, final crop, and About copy share one coordinate system. Most
 | Requested change | What to edit |
 | --- | --- |
 | Move or resize the opening photo | `.print-slot` defines starting left, top, width, and height. The hook measures it against `.story-stage`. `.studio-subject, .portrait-ink` start centered at 2.5% top and `calc(179% + 3px)` height. If changing that crop, match `sourcePhotoH`, initial `top`, and the 3px allowance in `paint`. |
-| Zoom closer or farther, move the face at the end | Adjust unitless `--subject-height` (final height in viewport heights), `--subject-x` (horizontal center fraction), `--subject-y` (top fraction). Desktop defaults are 2.09 / .20 / .07, portrait aspect 1.51 / .24 / .12, ≤640px 1.48 / .25 / .11. For a phone-only change, edit that last rule. These variables also place the static About background. |
-| Change the scroll distance | `.is-spatial` is 256svh high, with a sticky 100svh stage, giving about 156svh of travel. ScrollTrigger scrubs a 0–1 playhead from `top top` over `root.offsetHeight - stage.clientHeight`. Increasing the root height spreads the same phases over more scrolling. |
+| Zoom closer or farther, move the face at the end | Adjust unitless `--subject-height` (final height in viewport heights), `--subject-x` (horizontal center fraction), `--subject-y` (top fraction). Desktop defaults are 2.09 / .20 / .07, and portrait desktop aspect uses 1.51 / .24 / .12. These variables also place the static desktop About background. |
+| Change the scroll distance | The desktop `.is-spatial` is 256svh high with a sticky 100svh stage, giving about 156svh of travel. The compact stage sizes to its copy and uses `--portrait-travel` for a shorter transition. ScrollTrigger scrubs a 0–1 playhead from `top top` over `root.offsetHeight - stage.clientHeight`. |
 | Change speed within the zoom | In `paint`, `enter = phase(p, .025, .91)`. `phase` clamps and smooths the interval. `endScale` targets the final subject height with a floor of 1.15. Plane scale approaches 1.045 and camera zoom grows exponentially. The sheet extends for viewport coverage (1.065 overscan). Adjust phase endpoints for earlier/later arrival. |
 | Change the pointer parallax or depth | Fine hover pointers feed normalized coordinates into a .2 smoothing mix. Offsets .0025/.0018 decay with entry and tracking stops at .91. The Three.js front plane lifts by `.022 * sin(π * enter)` relative to the aperture, then settles. |
-| Move or resize the name, intro, or biography | `.opening-copy`, `--copy-top`, `.name-line`, and `.opening-role` set opening layout. Short and narrow media rules adjust these independently. `.story-layout`, `.overview-copy`, and `.overview-body` set final grid, text width, and mobile bottom alignment. |
+| Move or resize the name, intro, or biography | `.opening-copy`, `--copy-top`, `.name-line`, and `.opening-role` set the desktop opening. The `.is-compact` rules center the phone introduction and align About over the enlarged portrait during the transition. |
 | Change biography text or reveal order | [About.jsx](src/components/About.jsx) supplies the label, two masked heading spans, body paragraphs and résumé anchor. Keep at least one nonempty plain-text body paragraph with the existing measurement code. `maskParagraph` measures text using DOM Range and rebuilds each actual line as a mask. Inline markup inside those paragraphs would be flattened. |
-| Change lighting or the bottom dissolve | `.photograph` uses `studio-light.webp`. Its pseudo-element fades the opening radial glow. `.story-layout::before` dims the reading area using `--reading-light` (linear gradient on phones). The CSS mask's `--solid-to` and shader uniform `solidTo` advance from 78% to 99%. Keep both renderers aligned. |
+| Change lighting or the bottom dissolve | The desktop `.photograph` uses `studio-light.webp` and a fading radial glow. `.story-layout::before` dims the desktop reading area using `--reading-light`. The CSS mask's `--solid-to` and shader uniform `solidTo` advance from 78% to 99%. The compact portrait has a neutral background in `threshold.css`. |
 
-**The scroll timeline.** All numbers below are fractions of the story's scroll distance. Overlapping intervals are intentional.
+**The desktop scroll timeline.** All numbers below are fractions of the story's scroll distance. On phones About starts to reveal at .37, as the split title finishes fading, and the same portrait zooms and pans behind the biography.
 
 | Progress | Visible effect and implementation |
 | --- | --- |
@@ -229,7 +228,7 @@ The starting print, final crop, and About copy share one coordinate system. Most
 
 **How rendering switches.** The DOM print is usable first. After entry and decode, `createPhotographicScene` tries WebGL2 then WebGL. A stencil aperture clips a textured foreground plane. The camera starts at distance 1.6 and advances according to zoom. A shader applies normalized crop, ink texture and bottom fade. `.has-webgl` switches visibility after the first enhanced frame. Missing WebGL, failed import/decode, or context loss uses the DOM sheet transformed from the same frame. Restoration redraws the scene. A ResizeObserver measures stage/slot, font readiness refreshes line breaks, and drawing is scheduled on demand. Cleanup kills the trigger, disposes textures/materials/geometry/renderer, removes handlers, and restores text and inline styles.
 
-**Static layout.** Reduced motion, heights ≤579px, or width ≤700px combined with height ≤619px use the in-flow version. The opening takes one viewport, followed by About with its own CSS portrait background. The `#about` anchor sits at 100svh in flow and at the end of the sticky travel in spatial mode. If changing this threshold, review both the hook's media query and the compact CSS rules. Desktop portrait aspect, ≤700px, ≤640px, and short-height rules control framing independently.
+**Static layout.** The compact hero applies at widths up to 700px and on short, coarse-pointer screens up to 950px wide. With reduced motion, the phone portrait and introduction flow directly into About. The desktop flow for reduced motion or heights up to 579px uses a full opening viewport with the anchor at 100svh. When the zoom is enabled, `#about` targets its end. [Hero markup and breakpoint](src/components/PortraitHero.jsx)
 
 **Replace the portrait.** Supply the silver cutout at `public/assets/hero/dipti-silver.webp` and a matching color cutout at `public/assets/hero/portrait-480.webp`. Match crop, alpha silhouette, and the current 1122:1402 aspect. If changing aspect, update the JS ratio, subject/ink CSS aspect, static background centering factor (.40014 = half the width/height ratio), and ink canvas proportions. If renaming files, update the preload in `index.html`, hero image, static About background, brush source and contact stamp. Test opening, halfway and final crop, and the static and WebGL-disabled versions.
 
@@ -291,7 +290,7 @@ Years are collected in first-occurrence order. `RollingYear` builds a reel for e
 
 **Loading and animation.** [LazyMount.jsx](src/components/ui/LazyMount.jsx) mounts 600px before the viewport on desktop and 150px on mobile (≤768px). Mobile unmounts again when far away. [SceneBoundary.jsx](src/components/ui/SceneBoundary.jsx) selects the flat keypad when the cached [WebGL probe](src/utils/webGL.js) fails or a child throws. Suspense also displays the keypad while loading. The loaded Spline app plays only in view in a visible tab, stops otherwise, and reveals the keyboard on first entry. Desktop position is (20, 0, 40), scale .33. Mobile centers at (0, 0, 0) and uses min(.24, containerWidth/3250), recalculated by ResizeObserver. The board scales up from .01 over 1.5s with elastic easing. Keycaps start at .9s + index × .07s, bouncing from Y 100 to 25 over .5s. Reduced motion sets final positions immediately. Mobile remounting can replay the entrance.
 
-Both keyboards use the same held-key logic. Hovering plays the press once and holds the cap down until the pointer leaves, when the release sound plays. Clicking a hovered key shares the same press. Touch, physical shortcuts, and Enter or Space also use the press and release sounds. The touch press sound waits briefly for a stationary contact, so a swipe can cancel it. Reduced motion removes key travel, and the sound control uses the site’s shared mute setting. [Input and spring logic](src/components/bindSkillKeys.js)
+Both keyboards use the same held-key logic. Hovering plays the press once and holds the cap down until the pointer leaves, when the release sound plays. Clicking a hovered key shares the same press. A tap on a phone sets the readout above the keys on release. Its selection lives in the Skills section and persists through scene remounts. A swipe leaves the selection in place. Reduced motion removes key travel. [Input and spring logic](src/components/bindSkillKeys.js)
 
 **Common edits.**
 
@@ -355,7 +354,7 @@ Vite includes the WAV files from `src/assets/sounds/` in each build. The player 
 1. Give the new React section a unique fragment ID and a visible heading with a matching `aria-labelledby`. Create its component and scoped stylesheet under `src/components/`. For simple text, model its structure on a normal section such as Works. Its gallery-specific scroll code is optional.
 2. Import and mount it at the desired position inside `main` in [main.jsx](src/main.jsx). A normal section participates in document flow immediately. For a heavy scene, reuse the nearby-mount pattern from Skills and reserve dimensions. For a lazy-loaded deep-link destination, keep the anchor on an eagerly mounted wrapper as Contact does.
 3. For a new scroll effect, choose the owner from the examples above. A one-time reveal can copy the contact observer/data attributes. Continuous scroll-scrubbed transforms can copy Works' scoped GSAP context and stationary trigger. Keep content readable with reduced motion, disconnect observers, and revert animations when unmounting. Include keyboard focus wherever a hover reveals an action.
-4. To reorder independent sections, move their mounts in `App`. About and Featured build are children of the hero with required selector lookups in `usePhotographicStory` and `playLandingEntrance`. If extracting or removing either, revise those lookups, focus handoff, deck-height reservation, and cleanup alongside the JSX.
+4. To reorder independent sections, move their mounts in `App`. About and Featured build are part of the hero. If moving About, update the portrait timeline and anchor focus. If moving Featured build, review the reserved deck height and entrance animation.
 5. To remove a standalone section, remove the mount and import, check inbound hash links and mount-time navigation handling, and check shared exports, styles, font declarations, media and imports before deletion. For example, dropping Works can strand the case-study links back to `/#projects`. Dropping the masthead requires adapting both hero scripts that reference it.
 6. Record the new owner, data fields, assets, controls, responsive/reduced-motion behavior, and a check in **this guide** as part of the feature change. Update the quick lookup when a feature moves or is retired.
 
@@ -383,7 +382,7 @@ There is no package test script. Choose the checks that exercise the change:
 | Hero or About | Fresh load at the top, start scrolling during entry, reverse the zoom midway, hover/tap the cutout, then open `/#about` directly. Check desktop, a tall phone, short landscape and reduced motion. Compare the final crop and legibility with WebGL disabled. |
 | Project data or layout | Count/select the deck items, try arrows/Home/End, then open `/#projects`. Inspect the edited chapter and its neighbors at desktop and ≤700px. Confirm cover, title, summary/abstract, category, both action URLs, poster loading, and video play/pause when leaving the viewport or hiding the tab. |
 | Timeline | Open `/#achievements` and scroll across a milestone boundary in each direction. Listen for one short rotary tick at each change. Entering the section, scrolling within an entry, and resizing should stay quiet. |
-| Skills | Hover across several keys, pause over one, then click it and move away. Try a hold, a burst of rapid presses, and two simultaneous keys. Check touch cancellation, keyboard focus, mute, and reduced motion. Repeat with WebGL disabled and after a Vite refresh. |
+| Skills | Hover across several keys and move away. On a phone, tap a key, wait, swipe, and tap another key. Check that the description stays visible between taps and sound starts with a regular browser interaction. Repeat with WebGL disabled and after a Vite refresh. |
 | Contact | Open `/#contact` as a fresh navigation, tab through fields, links and send, test form responses with a mock, and check no clipping at phone width. |
 | A public asset or case study | Open its exact URL on the preview server. Check the network response type and actual content (an SPA fallback can return HTML for a mistyped asset). Check the case-study return link, native media controls and destination on the built site. |
 

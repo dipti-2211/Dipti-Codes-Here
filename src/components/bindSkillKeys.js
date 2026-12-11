@@ -10,7 +10,7 @@ const spring = progress => {
 
 export function bindSkillKeys(surface, {
   pickKey, focusedKey, selectKey, drawKey, reduced,
-  isWideKey = () => false, clearSelection, ownsSceneEvents = false,
+  isWideKey = () => false, clearSelection, ownsSceneEvents = false, selectOnActivation = false,
 }) {
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -43,8 +43,8 @@ export function bindSkillKeys(surface, {
   function press(input, name, { pointerType, point, heavy = false } = {}) {
     if (inputs.has(input)) return false;
     inputs.set(input, { name, point });
-    selectKey(name);
     const hover = input === hoverInput;
+    if (!selectOnActivation || (!hover && !point)) selectKey(name);
     const playPress = () => soundEffects.pressSkillKey({ heavy: heavy || isWideKey(name), pointerType, hover });
     const current = held.get(name);
     if (current) {
@@ -69,8 +69,9 @@ export function bindSkillKeys(surface, {
   function release(input, audible, instant = false) {
     const contact = inputs.get(input);
     if (!contact) return false;
-    const { name } = contact;
+    const { name, point } = contact;
     inputs.delete(input);
+    if (selectOnActivation && point && audible) selectKey(name);
     const current = held.get(name);
     if (--current.count === 0) {
       held.delete(name);

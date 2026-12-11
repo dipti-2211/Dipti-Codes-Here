@@ -11,6 +11,7 @@ export function playLandingEntrance(root, masthead, controller) {
   const start = document.timeline.currentTime;
   const ease = "cubic-bezier(.19,.78,.22,1)";
   function animate(element, frames, duration, delay) {
+    if (!element) return;
     const animation = element.animate(frames, { duration, delay, easing: ease, fill: "backwards" });
     if (start !== null) animation.startTime = start;
     animations.push(animation);

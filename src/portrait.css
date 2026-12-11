@@ -9,13 +9,10 @@
 @media (max-height:700px){#skills h2{margin-top:12px;font-size:3rem}}
 
 #skills{scroll-margin-top:75px}
-@media (max-width:768px){
-  #skills{height:auto;padding:2.25rem 0 2.75rem}
-  #skills h2{margin:0;font-size:clamp(2.5rem,10vw,3.6rem)}
-  #skills > .flex-1{flex:none;height:clamp(18rem,92vw,31rem)}
-  #skills .skill-list{position:static;transform:none;width:min(90%,36rem);margin:.5rem auto 0;font-size:.95rem}
-  #skills .skill-list summary{min-height:44px;display:list-item;padding:.7rem .4rem}
-  #skills .skill-list dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));max-height:none;overflow:visible;gap:1rem}
-  #skills .keypad-detail{top:.4rem}
-}
+#skills:where(.skills-compact){height:auto;padding:2.25rem 0 2.75rem}
+#skills:where(.skills-compact) h2{margin:0;font-size:clamp(2.5rem,10vw,3.6rem)}
+#skills:where(.skills-compact) > .flex-1{flex:none;height:clamp(18rem,92vw,31rem)}
+#skills:where(.skills-compact) .skill-list{position:static;transform:none;width:min(90%,36rem);margin:.5rem auto 0;font-size:.95rem}
+#skills:where(.skills-compact) .skill-list summary{min-height:44px;display:list-item;padding:.7rem .4rem}
+#skills:where(.skills-compact) .skill-list dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));max-height:none;overflow:visible;gap:1rem}
 

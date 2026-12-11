@@ -47,7 +47,7 @@ function maskParagraph(p) {
   );
 }
 
-export default function usePhotographicStory(ref) {
+export default function usePhotographicStory(ref, compact, reduced) {
   useLayoutEffect(() => {
     const root = ref.current;
     const anchor = root.querySelector("#about");
@@ -68,9 +68,7 @@ export default function usePhotographicStory(ref) {
     const entered = playLandingEntrance(root, masthead, entrance);
     const overviewLabel = overview.querySelector(".overview-label");
     const resumeLink = overview.querySelector("a");
-    const flow = window.matchMedia(
-      "(prefers-reduced-motion: reduce), (max-height: 579px), (max-width: 700px) and (max-height: 619px)",
-    );
+    const shortDesktop = window.matchMedia("(max-height: 579px)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let stop, brushScene;
     function pick(clientX, clientY) {
@@ -93,7 +91,7 @@ export default function usePhotographicStory(ref) {
     }
     function setup() {
       stop?.();
-      if (flow.matches) return;
+      if (reduced || (!compact && shortDesktop.matches)) return;
       root.classList.add("is-spatial");
       let active = true,
         scene,
@@ -106,6 +104,7 @@ export default function usePhotographicStory(ref) {
         mouseX = 0,
         mouseY = 0;
       const playhead = { progress: 0 };
+      const overviewStart = compact ? 0.37 : 0.65;
       let lastProgress, lastFrame, timeline, lastParagraphWidth, lastParagraphFont;
       function measure() {
         if (!active) return;
@@ -179,7 +178,6 @@ export default function usePhotographicStory(ref) {
           imageW = portraitW / projectedW;
         const imageX = 0.5 + (center - x) / projectedW - imageW / 2;
         const imageY = 0.5 + (top - y) / projectedH;
-        const separate = phase(p, 0.05, 0.43);
         const frame = {
           w,
           h,
@@ -210,35 +208,34 @@ export default function usePhotographicStory(ref) {
         }
         if (moving && p < 0.91) schedule();
         if (!scrolled) return;
+        const separate = phase(p, 0.05, compact ? 0.52 : 0.43);
+        const splitDistance = w * (compact ? 0.48 : 0.28);
+        const titleOpacity = 1 - phase(p, 0.12, compact ? 0.47 : 0.39);
         words.forEach((word, i) => {
-          word.style.transform = `translate3d(${(i ? 1 : -1) * separate * w * 0.28}px,0,0)`;
-          word.style.opacity = 1 - phase(p, 0.12, 0.39);
+          word.style.transform = `translate3d(${(i ? 1 : -1) * separate * splitDistance}px,0,0)`;
+          word.style.opacity = titleOpacity;
         });
-        const openingOpacity = 1 - phase(p, 0.085, 0.21);
+        const openingOpacity = 1 - phase(p, 0.085, compact ? 0.36 : 0.21);
         intro.style.opacity = openingOpacity;
         stage.style.setProperty("--opening-opacity", openingOpacity);
-        if (feature.inert !== p >= 0.2) {
-          feature.inert = p >= 0.2;
-        }
+        feature?.toggleAttribute("inert", p >= 0.2);
         const navAway = enter * (1 - phase(p, 0.62, 0.92));
         masthead.style.setProperty("--nav-lift", -navAway * 6 + "px");
         masthead.style.setProperty("--nav-ink", 1 - navAway * 0.57);
-        stage.style.setProperty("--reading-light", phase(p, 0.46, 0.78));
-        overview.style.visibility = p > 0.62 ? "visible" : "hidden";
-        overview.inert = p < 0.84;
+        const readingLight = compact ? phase(p, 0.2, 0.62) : phase(p, 0.46, 0.78);
+        stage.style.setProperty("--reading-light", readingLight);
+        overview.style.visibility = p > (compact ? 0.34 : 0.62) ? "visible" : "hidden";
+        overview.inert = p < (compact ? 0.74 : 0.84);
         if (p >= 0.98 && document.activeElement === anchor) {
           heading.focus({ preventScroll: true });
         }
-        overviewLabel.style.opacity = phase(
-          p,
-          0.65,
-          0.755,
-        );
+        overviewLabel.style.opacity = phase(p, overviewStart, compact ? 0.52 : 0.755);
         lines.forEach((line, i) => {
-          const start = 0.65 + (i / Math.max(lines.length - 1, 1)) * 0.16;
+          const delay = (i / Math.max(lines.length - 1, 1)) * (compact ? 0.28 : 0.16);
+          const start = overviewStart + delay;
           line.style.transform = `translateY(${(1 - phase(p, start, start + 0.15)) * 115}%)`;
         });
-        resumeLink.style.opacity = phase(p, 0.84, 0.95);
+        resumeLink.style.opacity = compact ? phase(p, 0.74, 0.91) : phase(p, 0.84, 0.95);
       }
       function schedule() {
         if (!raf && active) raf = requestAnimationFrame(paint);
@@ -317,7 +314,7 @@ export default function usePhotographicStory(ref) {
         timeline.kill();
         stage.style.removeProperty("--reading-light");
         stage.style.removeProperty("--opening-opacity");
-        feature.inert = false;
+        feature?.removeAttribute("inert");
         stage.removeEventListener("pointermove", pointer);
         stage.removeEventListener("pointerleave", center);
         canvas.removeEventListener("webglcontextlost", contextLost);
@@ -344,20 +341,20 @@ export default function usePhotographicStory(ref) {
       };
     }
     function focusStaticOverview() {
-      if (flow.matches) heading.focus({ preventScroll: true });
+      if (!root.classList.contains("is-spatial")) heading.focus({ preventScroll: true });
     }
     setup();
     const detachInk = attachPortraitInk(stage, ink, pick, (visible) =>
       brushScene?.updateInk(visible),
     );
     anchor.addEventListener("focus", focusStaticOverview);
-    flow.addEventListener("change", setup);
+    if (!compact && !reduced) shortDesktop.addEventListener("change", setup);
     return () => {
       entrance.abort();
       detachInk();
-      flow.removeEventListener("change", setup);
+      shortDesktop.removeEventListener("change", setup);
       anchor.removeEventListener("focus", focusStaticOverview);
       stop?.();
     };
-  }, [ref]);
+  }, [ref, compact, reduced]);
 }

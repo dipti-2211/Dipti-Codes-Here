@@ -1,25 +1,27 @@
 import React, { useRef } from "react";
 import usePhotographicStory from "./hero/usePhotographicStory";
+import useMediaQuery from "../utils/useMediaQuery";
 import About from "./About";
 import FeaturedBuild from "./hero/FeaturedBuild";
 import "./threshold.css";
 
 export default function PortraitHero() {
   const root = useRef(null);
-  usePhotographicStory(root);
+  const compact = useMediaQuery("(max-width: 700px), (max-width: 950px) and (max-height: 575px) and (pointer: coarse)");
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const inFlowAbout = compact && reduced;
+  usePhotographicStory(root, compact, reduced);
+  const overviewAnchor = (
+    <div id="about" className="overview-anchor" tabIndex="-1" aria-label="About me" />
+  );
   return (
     <section
       id="hero"
       ref={root}
-      className="portrait-story"
+      className={compact ? "portrait-story is-compact" : "portrait-story"}
       aria-label="Dipti Singh portfolio"
     >
-      <div
-        id="about"
-        className="overview-anchor"
-        tabIndex="-1"
-        aria-label="About me"
-      />
+      {!inFlowAbout && overviewAnchor}
       <div className="story-stage">
         <div
           className="photograph"
@@ -44,10 +46,10 @@ export default function PortraitHero() {
           </div>
           <canvas className="portrait-scene" aria-hidden="true" />
         </div>
-        <div className="opening-role">
+        {!compact && <div className="opening-role">
           BUILDING INTELLIGENT SYSTEMS
           <span>AI · ENGINEERING · AUTOMATION</span>
-        </div>
+        </div>}
         <div className="opening-copy">
           <h1 aria-label="Dipti Singh">
             <span className="name-line">
@@ -63,8 +65,9 @@ export default function PortraitHero() {
             <span>I turn complex ideas into functional products.</span>
           </p>
         </div>
-        <FeaturedBuild />
+        {!compact && <FeaturedBuild />}
         <div className="story-layout">
+          {inFlowAbout && overviewAnchor}
           <About />
         </div>
       </div>
