@@ -16,7 +16,7 @@ function App() {
   useLayoutEffect(() => {
     // The browser can resolve a fresh fragment before React mounts its target.
     const navigation = performance.getEntriesByType("navigation")[0];
-    if (navigation?.type !== "navigate" || !["#about", "#contact"].includes(location.hash)) return;
+    if (navigation?.type !== "navigate" || !["#about", "#skills", "#contact"].includes(location.hash)) return;
     const frame = requestAnimationFrame(() => {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     });

@@ -163,7 +163,7 @@ export default function Works() {
     if (location.hash === "#projects") section.current?.scrollIntoView({ behavior: "instant" });
   }, []);
   return <section id="projects" className="work-gallery" ref={section} aria-labelledby="work-heading">
-    <p className="folio-index">Selected work</p>
+    <p className="folio-index">FROM CONCEPT TO CODE</p>
     <h2 id="work-heading" className="work-heading" aria-label="Projects">
       {Array.from("Projects").map((letter, i) => <span aria-hidden="true" key={i}>{letter}</span>)}
     </h2>

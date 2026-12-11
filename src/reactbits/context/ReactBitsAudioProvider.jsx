@@ -1,13 +1,6 @@
-import React, { createContext, useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
+import { ReactBitsAudioContext } from "../hooks/useSoundCue";
 import soundEffects from "../../utils/soundEffects";
-
-export const ReactBitsAudioContext = createContext({
-  muted: false,
-  volume: 0.5,
-  play: () => {},
-  toggleMute: () => {},
-  setVolume: () => {},
-});
 
 const typeToSound = {
   notification: "notification",
@@ -20,15 +13,9 @@ const ReactBitsAudioProvider = ({ children }) => {
   const [muted, setMuted] = useState(soundEffects.isMuted);
   const [volume, setVolume] = useState(soundEffects.volume);
 
-  const play = useCallback(
-    (type = "notification") => {
-      const soundName = typeToSound[type] ?? type;
-      if (muted) return;
-      soundEffects.setVolume(volume);
-      soundEffects.play(soundName);
-    },
-    [muted, volume]
-  );
+  const play = useCallback((type = "notification") => {
+    soundEffects.play(typeToSound[type] ?? type);
+  }, []);
 
   const toggleMute = useCallback(() => {
     const next = soundEffects.toggleMute();

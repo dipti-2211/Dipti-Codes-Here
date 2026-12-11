@@ -34,7 +34,7 @@ export default function Achievement() {
   const canvas = useRef(null);
   const [active, setActive] = useState(0);
   const selected = achievements[active];
-  const chime = useMilestoneChime(section);
+  const chime = useMilestoneChime();
 
   useEffect(() => {
     // The fragment can be resolved before React has mounted the timeline.

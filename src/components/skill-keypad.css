@@ -4,8 +4,44 @@
 .keypad-detail strong { font-size:clamp(1.25rem,2.5vw,2rem); }
 .keypad-detail span { font-size:clamp(.75rem,1.5vw,1rem); color:#c6c4c2; }
 .keypad-tray { width:min(100%,142svh,1330px); aspect-ratio:5/3; position:relative; background: url(/assets/personal/skill-keys.jpg) center / 100% 100%; }
-.skill-key { position:absolute; width:10%; height:13.8889%; background-color:transparent; touch-action:manipulation;
+.skill-key { --key-travel: 0; position:absolute; width:10%; height:13.8889%; background-color:transparent; touch-action:manipulation;
   clip-path:polygon(3% 30%,56% 2%,68% 1%,91% 27%,98% 48%,98% 69%,38% 99%,24% 92%,2% 58%); }
-.skill-key:is(:active,[data-pressed=true],:focus-visible) { background-image:url(/assets/personal/skill-keys.jpg); background-size:1000% 720%; filter:brightness(1.22); }
-.skill-key:is(:active,[data-pressed=true]) { transform:translateY(5%); filter:brightness(.84); }
+.skill-key::before,
+.skill-key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: min(1, calc(var(--key-travel) * 9));
+}
+.skill-key::before { background: #1b1b1b; }
+.skill-key::after {
+  background-image: url(/assets/personal/skill-keys.jpg);
+  background-size: 1000% 720%;
+  background-position: inherit;
+  transform: translateY(calc(var(--key-travel) * 5px)) scale(calc(1 - var(--key-travel) * .013));
+  box-shadow: 0 calc(3px - var(--key-travel) * 2px) 3px rgb(0 0 0 / calc(.28 - var(--key-travel) * .2));
+}
+.skill-key:focus-visible::after { opacity: 1; filter: brightness(1.22); }
+.skill-key[data-pressed=true]:focus-visible::after { filter: brightness(1.06); }
+
+.skills-sound-toggle {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-end: clamp(.75rem, 4vw, 3rem);
+  z-index: 2;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #d9cbb4;
+  cursor: pointer;
+}
+.skills-sound-toggle svg { width: 18px; height: 18px; }
+.skills-sound-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .skill-key::before { opacity: 0; }
+  .skill-key::after { transform: none; }
+  .skill-key[data-pressed=true]::after { filter: brightness(.9); }
+}
 @media (max-width:650px) { .keypad-detail { top:14%; } }

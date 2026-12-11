@@ -1,24 +1,17 @@
-import { useContext, useMemo } from "react";
-import { ReactBitsAudioContext } from "../context/ReactBitsAudioProvider";
+import { createContext, useCallback, useContext } from "react";
+
+export const ReactBitsAudioContext = createContext({
+  muted: false,
+  volume: 0.5,
+  play: () => {},
+  toggleMute: () => {},
+  setVolume: () => {},
+});
 
 const useSoundCue = (defaultType = "notification") => {
-  const audio = useContext(ReactBitsAudioContext);
-
-  const play = useMemo(
-    () =>
-      (type = defaultType) => {
-        audio.play(type);
-      },
-    [audio, defaultType]
-  );
-
-  return {
-    muted: audio.muted,
-    volume: audio.volume,
-    play,
-    toggleMute: audio.toggleMute,
-    setVolume: audio.setVolume,
-  };
+  const { play: playSound, ...audio } = useContext(ReactBitsAudioContext);
+  const play = useCallback((type = defaultType) => playSound(type), [defaultType, playSound]);
+  return { ...audio, play };
 };
 
 export default useSoundCue;

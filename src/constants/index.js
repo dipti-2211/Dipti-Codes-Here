@@ -1,4 +1,4 @@
-export const resumeUrl = "https://drive.google.com/file/d/17RocQOvpyXzYUlnz8Jb9a1e4td7qmKsE/view?usp=drivesdk";
+export const resumeUrl = "https://drive.google.com/file/d/1o4TLh61dCEdKsCH5KygV_2H_zp0KAFzE/view?usp=drivesdk";
 
 export const projects = [
   {
