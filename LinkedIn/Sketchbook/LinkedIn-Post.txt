@@ -1,0 +1,11 @@
+“Did you get home?”
+
+It’s a small question, but there’s a lot of engineering behind a useful answer. In WayMate, I connected an Android app to a Node.js backend so people can share their route, check in, and alert someone they trust.
+
+I tried sketching the questions behind four of my projects. A yellow cab, a car manual, a calculator, and a cloud of particles made it into this little film.
+
+In the Vision scene, watch the dots shrink as the fingers pinch together. That gesture controls the particles in the real project, too.
+
+Here’s the portfolio behind the sketches → https://dipti-codes-here.vercel.app/
+
+#CreativeCoding #BackendDevelopment #BuildInPublic

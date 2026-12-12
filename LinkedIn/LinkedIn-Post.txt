@@ -1,0 +1,13 @@
+What if you could ask your car manual a question and see exactly where the answer came from?
+
+That’s the idea behind Auron, one of four projects in this 30-second tour of my developer portfolio. I used FastAPI, ChromaDB and Gemini to connect each answer to the relevant passage in the manual.
+
+I also built WayMate to share live locations with trusted contacts, an n8n chat assistant that calculates weekly pay, and Vision, where a pinch or a fist changes a cloud of 3D particles.
+
+One detail to try on the site with sound on is the keyboard in my skills section. Each key plays a recorded keystroke.
+
+Explore the projects → https://dipti-codes-here.vercel.app/
+
+Which project would you like me to break down in a technical post?
+
+#AIEngineering #BackendDevelopment #CreativeCoding

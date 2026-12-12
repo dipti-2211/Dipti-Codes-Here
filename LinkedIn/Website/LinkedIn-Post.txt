@@ -1,0 +1,9 @@
+Move your cursor over my portrait and the black-and-white photo turns to colour. Scroll down to Skills and you can play the keyboard.
+
+I built my portfolio with React, GSAP and Three.js. Press a key on the skills keyboard and it shows where I used that skill, from the React interfaces in Auron and Echo to the Node.js backend in WayMate.
+
+This is a desktop walkthrough of the site, including my project demos and the timeline of my work.
+
+https://dipti-codes-here.vercel.app/
+
+#WebDevelopment #React #CreativeCoding
