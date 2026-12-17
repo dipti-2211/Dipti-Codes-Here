@@ -1,9 +1,29 @@
-.skill-keypad { height: 100%; display: grid; align-content: center; justify-items: center; position: relative; }
+.skill-keypad {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  height: 100%;
+  container-type: size;
+  overflow: clip;
+}
+/* Reserve space for the description and the Browse skills control. */
+#skills:not(.skills-compact) .skill-keypad { padding-block: 5rem 2.5rem; }
 .keypad-detail { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:1; text-align:center; width:min(90%,44ch); color:#eee; }
 .keypad-detail strong,.keypad-detail span { display:block; }
 .keypad-detail strong { font-size:clamp(1.25rem,2.5vw,2rem); color:#fff1a8; }
 .keypad-detail span { font-size:clamp(.75rem,1.5vw,1rem); color:#c6c4c2; }
-.keypad-tray { width:min(100%,142svh,1330px); aspect-ratio:5/3; position:relative; background: url(/assets/personal/skill-keys.jpg) center / 100% 100%; }
+.keypad-tray {
+  width: min(100%, 1330px);
+  max-width: 166.66cqh;
+  aspect-ratio: 5/3;
+  position: relative;
+  background: url(/assets/personal/skill-keys.jpg) center / 100% 100%;
+}
+/* Crop the empty margins around the keys on narrow phones. */
+@media (max-width: 450px) {
+  .keypad-tray { width: 450px; translate: -2% 0; }
+}
 .skill-key { --key-travel: 0; position:absolute; width:10%; height:13.8889%; background-color:transparent; touch-action:manipulation;
   clip-path:polygon(3% 30%,56% 2%,68% 1%,91% 27%,98% 48%,98% 69%,38% 99%,24% 92%,2% 58%); }
 .skill-key::before,

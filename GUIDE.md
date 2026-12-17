@@ -77,7 +77,8 @@ The six records in [src/constants/index.js](src/constants/index.js) supply conte
 | `slug` | Stable identity for lookup, featured keys and order, gallery `data-project` styling and selected caption animations. A slug rename needs a reference sweep. |
 | `name`, `category` | Name on hero buttons, selected heading, gallery captions, and accessible labels. Category is the small gallery caption. |
 | `description` | Appears below gallery panels whose primary action is exactly `"Case study"`. |
-| `image` | Public URL of the hero thumbnail. Also the poster when a panel uses `poster: true`, and the image for a still-only panel. |
+| `image` | Full cover for still panels and for videos with `poster: true`. The deck also uses it when `thumbnail` is absent. |
+| `thumbnail` | Optional small cover for the desktop deck. The current thumbnails are 384px wide, grayscale JPEGs. |
 | `case_study_link`, `source_code_link` | The featured heading and gallery Case study link use `case_study_link || source_code_link`. Supply a reachable destination. |
 | `live_demo_link` | Gallery actions other than the exact string `"Case study"` use this field, including `"Watch demo"` and `"Website"`. Add such an action only when the URL exists. |
 
@@ -125,7 +126,7 @@ The following example adds one still-image project to both views. Replace the sa
 - **Hero only.** Filter the desired subset when constructing `builds` in [FeaturedBuild.jsx](src/components/hero/FeaturedBuild.jsx). The cards, keyboard wrapping, and grid count derive from that array.
 - **Everywhere.** Remove panels referencing the slug, then the record. Check the Auron-first filter, `data-project` selectors, targeted caption animation, chapter adjacency rules, and case-study cross-links. Search both slug and media basename before deleting a shared film or cover. A static case-study page may still have incoming links or use that same media.
 - **Order.** Reorder `chapters` or their nested `panels` for the gallery. Reorder `projects` for the deck's non-Auron order. Edit the `builds` filter to choose another default. For a slug rename, search the old slug in `src` and `public/case-studies`. File basenames can stay as they are while their URLs still resolve.
-- **Copy, images, and destinations.** A title, summary, or link edit usually needs only the data record. A cover edit changes the deck and cover-based posters. To replace the screenshot on a film with its own poster, replace the matching JPG or set `poster: true`. Case-study HTML has independent copy, media URLs, and outbound links.
+- **Copy, images, and destinations.** A title, summary, or link edit usually needs only the data record. When changing a cover, also update its deck thumbnail if the record has one. To replace the screenshot on a film with its own poster, replace the matching JPG or set `poster: true`. Case-study HTML has independent copy, media URLs, and outbound links.
 
 ### Case studies
 
@@ -173,7 +174,7 @@ To adjust a single transition, edit its desktop declaration or its override insi
 | Black curtain | `.work-curtain` scales from .2 to 0 from its bottom edge. Trigger runs from `top 98%` to `center 68%`, scrub .45. |
 | Caption arrival | Only slots with slug `vision` or `automations` reveal caption, abstract, and links from 22px and .65 opacity over .55s, stagger .09s. Update the selector to extend this effect. |
 | Hover zoom, action pill, switch | Hover-capable pointers scale media to 1.018 over .55s. Hover/focus reveals the action pill from 5px below. The switch knob follows `aria-pressed` with an 11px translation. Its state comes from actual video playing/pause events. |
-| Loading and playback | A section observer with 350px root margin attaches the video URL once near. A second observer on `.work-picture` trims 18% from the viewport bottom and waits 420ms before enabling autoplay. `running` requires enabled, visible, and a visible browser tab. Exiting pauses and disables. Films are muted, inline, looping, initially `preload="none"`. |
+| Loading and playback | An observer on each stationary slot attaches its poster and video URL and initializes the panel animations within 800px of the viewport. A second observer on `.work-picture` trims 18% from the viewport bottom and waits 420ms before enabling autoplay. `running` requires enabled, visible, and a visible browser tab. Exiting pauses and disables. Films are muted, inline, looping, initially `preload="none"`. |
 | Manual playback and failure | `toggleFilm` calls play inside the click and can set the URL immediately for gesture-gated browsers. Autoplay denial clears enabled. A media error replaces the video with the poster and hides Preview. An image-only panel omits the preview button. |
 | Reduced motion | Skips GSAP heading, drift, curtain, and caption choreography and the timed autoplay. Preview stays operable. CSS removes transition durations, including those on hover treatments. |
 
@@ -183,7 +184,7 @@ To adjust a single transition, edit its desktop declaration or its override insi
 
 - **Size and position.** `--deck-height` on `.story-stage` reserves the bottom of the viewport and constrains the copy above it. The height uses `clamp(118px, 16svh, 166px)` or 94px on short, wide screens. `--project-count` sets equal columns in the centered row. The strip uses a translucent gradient and backdrop blur behind the cards.
 - **Tilt and pop.** The link areas stay in place. Only `.feature-art` moves inside a 600px perspective. Default artwork sits at Z −15px, Y +3px with −17° Y and −4° Z rotation. `[data-current="true"]` raises it to Z +18px, Y −3px, straightens it, scales to 1.035, and changes border, brightness and shadow. Images remain grayscale. Reduced motion skips the artwork transitions.
-- **Handoff.** The parent story fades the deck with `--opening-opacity` and makes it inert at 20% scroll progress.
+- **Handoff.** The parent story sets the deck opacity directly and makes it inert at 20% scroll progress.
 
 ## Landing entrance
 
@@ -197,11 +198,11 @@ To adjust a single transition, edit its desktop declaration or its override insi
 | Signature and role | 620 and 650 / 430 | Rise 5px. The role resolves to the current scroll-driven opening opacity. |
 | Featured deck and its thumbnails | 710 / 520 for the deck, 740 + 35 per thumbnail / 500 for the art | Deck rises 10px. Each artwork fades and settles from (−12%, +12%) and −3° rotation. Its selection tilt belongs to the deck stylesheet. |
 
-Change the calls to `animate` or `rise` for timing and displacement, and `ease` for the shared curve. Reduced motion, restored scroll past 2px, and initial fragments other than `#hero` skip entry. Scrolling past 2px or pressing the pointer during entry speeds up the remaining animations to 2.5×. Keyboard focus or a motion-preference change finishes immediately. Cleanup removes `is-entering` and cancels the animation effects. The returned promise gates the enhanced Three.js renderer.
+Change the calls to `animate` or `rise` for timing and displacement, and `ease` for the shared curve. Reduced motion, restored scroll past 2px, and initial fragments other than `#hero` skip entry. Scrolling past 2px or pressing the pointer during entry speeds up the remaining animations to 2.5×. Keyboard focus or a motion-preference change finishes immediately. Cleanup removes `is-entering` and cancels the animation effects.
 
 ## Portrait zoom and About
 
-The starting print, final crop, and About copy share one coordinate system. Most framing changes need only [threshold.css](src/components/threshold.css). Edit [usePhotographicStory.js](src/components/hero/usePhotographicStory.js) for scroll timing or interpolation, and [photographicScene.js](src/components/hero/photographicScene.js) for WebGL rendering.
+The starting print, final crop, and About copy share one coordinate system. Most framing changes need only [threshold.css](src/components/threshold.css). Edit [usePhotographicStory.js](src/components/hero/usePhotographicStory.js) for scroll timing, interpolation and projection.
 
 | Requested change | What to edit |
 | --- | --- |
@@ -209,16 +210,16 @@ The starting print, final crop, and About copy share one coordinate system. Most
 | Zoom closer or farther, move the face at the end | Adjust unitless `--subject-height` (final height in viewport heights), `--subject-x` (horizontal center fraction), `--subject-y` (top fraction). Desktop defaults are 2.09 / .20 / .07, and portrait desktop aspect uses 1.51 / .24 / .12. These variables also place the static desktop About background. |
 | Change the scroll distance | The desktop `.is-spatial` is 256svh high with a sticky 100svh stage, giving about 156svh of travel. The compact stage sizes to its copy and uses `--portrait-travel` for a shorter transition. ScrollTrigger scrubs a 0–1 playhead from `top top` over `root.offsetHeight - stage.clientHeight`. |
 | Change speed within the zoom | In `paint`, `enter = phase(p, .025, .91)`. `phase` clamps and smooths the interval. `endScale` targets the final subject height with a floor of 1.15. Plane scale approaches 1.045 and camera zoom grows exponentially. The sheet extends for viewport coverage (1.065 overscan). Adjust phase endpoints for earlier/later arrival. |
-| Change the pointer parallax or depth | Fine hover pointers feed normalized coordinates into a .2 smoothing mix. Offsets .0025/.0018 decay with entry and tracking stops at .91. The Three.js front plane lifts by `.022 * sin(π * enter)` relative to the aperture, then settles. |
+| Change the pointer parallax or depth | Fine hover pointers feed normalized coordinates into a .2 smoothing mix. Offsets .0025/.0018 decay with entry and tracking stops at .91. The foreground lifts by `.022 * sin(π * enter)` relative to the aperture, then settles. |
 | Move or resize the name, intro, or biography | `.opening-copy`, `--copy-top`, `.name-line`, and `.opening-role` set the desktop opening. The `.is-compact` rules center the phone introduction and align About over the enlarged portrait during the transition. |
-| Change biography text or reveal order | [About.jsx](src/components/About.jsx) supplies the label, two masked heading spans, body paragraphs and résumé anchor. Keep at least one nonempty plain-text body paragraph with the existing measurement code. `maskParagraph` measures text using DOM Range and rebuilds each actual line as a mask. Inline markup inside those paragraphs would be flattened. |
-| Change lighting or the bottom dissolve | The desktop `.photograph` uses `studio-light.webp` and a fading radial glow. `.story-layout::before` dims the desktop reading area using `--reading-light`. The CSS mask's `--solid-to` and shader uniform `solidTo` advance from 78% to 99%. The compact portrait has a neutral background in `threshold.css`. |
+| Change biography text or reveal order | [About.jsx](src/components/About.jsx) supplies the label, two masked heading spans, body paragraphs and résumé anchor. Keep at least one nonempty plain-text body paragraph with the existing measurement code. `maskParagraph` measures word positions using DOM Range and rebuilds each actual line as a mask. Inline markup inside those paragraphs would be flattened. |
+| Change lighting or the bottom dissolve | The desktop `.photograph` uses `studio-light.jpg` and a fading radial glow. The opacity of `.reading-light` controls the shade behind About. The CSS mask's `--solid-to` advances from 78% to 99%. The compact portrait has a neutral background in `threshold.css`. |
 
 **The desktop scroll timeline.** All numbers below are fractions of the story's scroll distance. On phones About starts to reveal at .37, as the split title finishes fading, and the same portrait zooms and pans behind the biography.
 
 | Progress | Visible effect and implementation |
 | --- | --- |
-| .025–.91 | The sheet centers in the stage as the subject approaches its own final center/top and magnifies. Both renderers consume the same measured frame. |
+| .025–.91 | The sheet centers in the stage as the subject approaches its own final center/top and magnifies. |
 | .05–.43 | The outer name lines travel in opposite horizontal directions by up to 28% of viewport width. They fade over .12–.39. |
 | .085–.21 | Intro, role, opening light, and deck fade. At .20 the deck becomes inert and CSS hides it. |
 | During entry and .62–.92 | `navAway` lifts the masthead up to 6px and lowers opacity, then returns it. Focus within the masthead restores visibility. |
@@ -226,22 +227,22 @@ The starting print, final crop, and About copy share one coordinate system. Most
 | .65–.96 | Label fades through .755. Heading and measured body lines rise from 115%, with start times distributed from .65 to .81 and a .15 interval per line. Résumé fades over .84–.95. |
 | ≥.98 | If the navigation anchor has focus, focus passes to the About heading without moving the viewport. |
 
-**How rendering switches.** The DOM print is usable first. After entry and decode, `createPhotographicScene` tries WebGL2 then WebGL. A stencil aperture clips a textured foreground plane. The camera starts at distance 1.6 and advances according to zoom. A shader applies normalized crop, ink texture and bottom fade. `.has-webgl` switches visibility after the first enhanced frame. Missing WebGL, failed import/decode, or context loss uses the DOM sheet transformed from the same frame. Restoration redraws the scene. A ResizeObserver measures stage/slot, font readiness refreshes line breaks, and drawing is scheduled on demand. Cleanup kills the trigger, disposes textures/materials/geometry/renderer, removes handlers, and restores text and inline styles.
+**How the portrait moves.** The crop, portrait and ink keep their original layout sizes throughout the zoom. The hook projects their positions onto the screen and applies CSS transforms. The foreground and ink share a transform that cancels the crop's uneven scaling, keeping the portrait in proportion. A ResizeObserver measures the stage and slot, font readiness refreshes line breaks, and animation frames run on demand. WebGL is reserved for the skills keyboard.
 
 **Static layout.** The compact hero applies at widths up to 700px and on short, coarse-pointer screens up to 950px wide. With reduced motion, the phone portrait and introduction flow directly into About. The desktop flow for reduced motion or heights up to 579px uses a full opening viewport with the anchor at 100svh. When the zoom is enabled, `#about` targets its end. [Hero markup and breakpoint](src/components/PortraitHero.jsx)
 
-**Replace the portrait.** Supply the silver cutout at `public/assets/hero/dipti-silver.webp` and a matching color cutout at `public/assets/hero/portrait-480.webp`. Match crop, alpha silhouette, and the current 1122:1402 aspect. If changing aspect, update the JS ratio, subject/ink CSS aspect, static background centering factor (.40014 = half the width/height ratio), and ink canvas proportions. If renaming files, update the preload in `index.html`, hero image, static About background, brush source and contact stamp. Test opening, halfway and final crop, and the static and WebGL-disabled versions.
+**Replace the portrait.** Supply the silver cutout at `public/assets/hero/dipti-silver.webp` and a matching color cutout at `public/assets/hero/portrait-480.webp`. Match crop, alpha silhouette, and the current 1122:1402 aspect. If changing aspect, update the subject/ink CSS aspect, static background centering factor (.40014 = half the width/height ratio), and ink canvas proportions. If renaming files, update the preload in `index.html`, hero image, static About background, brush source and contact stamp. Test opening, halfway and final crop, and the static and WebGL-disabled versions.
 
 ## Portrait ink
 
-[portraitInk.js](src/components/hero/portraitInk.js) draws on the 480×600 `.portrait-ink` canvas from [PortraitHero.jsx](src/components/PortraitHero.jsx). Moving or pressing the primary pointer reveals the colored photo inside the silver silhouette. `pick` uses local image bounds in the CSS version or a ray intersection with the aperture and front plane in the WebGL version. This keeps the brush attached to the portrait during zoom.
+[portraitInk.js](src/components/hero/portraitInk.js) draws on the 480×600 `.portrait-ink` canvas from [PortraitHero.jsx](src/components/PortraitHero.jsx). Moving or pressing the primary pointer reveals the colored photo inside the silver silhouette. `pick` checks the transformed crop and converts pointer coordinates to fractions of the image bounds. This keeps the brush attached to the portrait during zoom.
 
 | Tuning point | Implementation |
 | --- | --- |
 | Brightness, edge softness, transparent areas | A 128px radial stamp uses gradient stops 0, .32, .72, 1. The color source is drawn at brightness 1.16. The alpha test rejects source pixels below 96 before a dab is placed. `source-in` composites the illuminated photo through the marks. |
-| Brush size | `reveal` converts screen pixels to texture pixels with `height / hit.screenHeight`. Radius targets roughly 78 screen pixels and caps at 18% of canvas height. Tune the radius here for both renderers. |
+| Brush size | `reveal` converts screen pixels to texture pixels with `height / hit.screenHeight`. Radius targets roughly 78 screen pixels and caps at 18% of canvas height. Tune the radius here. |
 | Trail duration and density | `lifetime = 420` ms. Interpolated marks are spaced at radius × .32, with the interpolated trail trimmed to 160 samples. The radius shrinks and opacity falls quadratically. The stationary tip stays lit. Reduced motion keeps the tip and skips the moving trail. |
-| Interaction boundaries | Skips links, buttons, deck, About copy, and secondary pointers. Mouse leave lifts the tip. Touch can leave the tap visible until another action. Scroll, blur, pointer cancel, outside press, and preference changes clear it. `updateInk` requests the matching WebGL texture redraw. |
+| Interaction boundaries | Skips links, buttons, deck, About copy, and secondary pointers. Mouse leave lifts the tip. Touch can leave the tap visible until another action. Scroll, blur, pointer cancel, outside press, and preference changes clear it. |
 
 ## Achievements
 
@@ -323,7 +324,7 @@ There are several contributors to the CSS cascade. For a layout edit, inspect th
 | File | Responsibility |
 | --- | --- |
 | [src/index.css](src/index.css) | Tailwind layers, self-hosted Poppins weights 400, 600 and 700, universal box sizing, dark color scheme, smooth scrolling, and the black background. |
-| [src/portrait.css](src/portrait.css) | Instrument Serif regular/italic declarations under the family name `Instrument`, Browse skills layout, short and mobile skills sizing, skills hash offset. |
+| [src/portrait.css](src/portrait.css) | Instrument Serif regular/italic WOFF2 declarations under the family name `Instrument`, Browse skills layout, short and mobile skills sizing, skills hash offset. |
 | [src/editorial.css](src/editorial.css) | Instrument project titles and Skills heading, work abstract typography and gallery inset, achievement section-label adjustments, reduced-motion scroll behavior. |
 | [threshold.css](src/components/threshold.css) | Dipti Display, fixed signature, shared `.folio-index`, opening typography and light, hero/About layout, breakpoints, sticky and static stages. |
 | [featured-build.css](src/components/hero/featured-build.css), [work-gallery.css](src/components/work-gallery.css) | Hero thumbnail deck, then the independent gallery chapters, media fit, drift elements, hover/focus styling and switch. |
@@ -337,6 +338,7 @@ There are several contributors to the CSS cascade. For a layout edit, inspect th
 | --- | --- |
 | `public/assets/hero/` | Silver portrait and studio light for the opening, plus the matching color cutout for ink. The contact stamp shares the silver portrait. |
 | `public/assets/projects/`, `public/assets/personal/` | Project covers, stills, previews, and flat keyboard artwork. Choose active covers via the record's `image`. |
+| `public/assets/thumbnails/` | Small versions of the project covers for the desktop deck, selected by `thumbnail`. |
 | `public/assets/work-films/` | Gallery previews and posters matched by basename. Video uses WebM. Any static case-study references must also remain valid. |
 | `public/assets/skills-keyboard.spline` | Interactive skills scene, requested as the section approaches the viewport. The gallery uses a recorded robot WebM. |
 | `public/fonts/` | Dipti Display, Onest, Instrument Serif, Poppins, and the accompanying font notices. |
@@ -348,7 +350,7 @@ Vite serves `public/` at the site root. For example, `public/assets/work-films/v
 
 **Audio.** Skills uses six recorded Rainy 75 press and release pairs. Wider caps and Enter or Space activations favor the deeper takes at a slightly lower pitch. The default level is 36%. Presses and releases overlap through a compressor and soft limiter, while the timeline uses its own 40% cap. Desktop hover can use preloaded media when Web Audio is suspended. If the browser blocks hover audio, Skills shows a short prompt to play the first key with `1`. The prompt clears when audio is available. An ordinary page interaction can activate audio, and a fresh touch can start its sound pair on lift. [Audio playback](src/utils/keySounds.js) · [Rainy 75 source and license](src/assets/sounds/rainy-75/README.md)
 
-Vite builds a separate sound module with the rotary tick and first Rainy 75 pair so they can decode while the main script downloads. The main script calls `loadKeyVariations()` to preload the five remaining pairs. Each pair becomes eligible when both clips are ready. Native media preloads the inline cues and backs up Web Audio if decoding fails. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js) · [Vite configuration](vite.config.js)
+Vite builds a separate sound module with the rotary tick and first Rainy 75 pair so they can decode while the main script downloads. When Skills approaches the viewport, `SkillInstrument` calls `loadKeyVariations()` once to load the five remaining pairs. Each pair becomes eligible when both clips are ready. Native media preloads the inline cues and backs up Web Audio if decoding fails. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js) · [Vite configuration](vite.config.js)
 
 ## Add or remove a section
 

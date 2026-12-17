@@ -13,7 +13,6 @@
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
   color: #fafafa;
-  opacity: var(--opening-opacity, 1);
 }
 .opening-feature[inert] { visibility: hidden; }
 .feature-stack {

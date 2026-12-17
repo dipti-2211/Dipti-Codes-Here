@@ -208,7 +208,7 @@ function createKeySounds(context) {
   if (navigator.userActivation?.hasBeenActive) visibility();
 
   return {
-    // Wait for the main bundle before competing with it for bandwidth.
+    // Keep decoded variations across keyboard remounts.
     loadKeyVariations() {
       if (keys.length === 1) keys.push(...takes.slice(1).map(loadTake));
     },

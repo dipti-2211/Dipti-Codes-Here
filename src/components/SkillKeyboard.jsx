@@ -188,13 +188,24 @@ function KeyboardScene({ mobile, onSelect }) {
   </div>;
 }
 
+function SkillInstrument({ mobile, onSelect }) {
+  // The first press/release pair is inline. Fetch variations only near Skills,
+  // including when the WebGL probe selects the flat keyboard.
+  useEffect(() => { keySounds.loadKeyVariations(); }, []);
+  const fallback = <SkillKeypad onSelect={onSelect} />;
+  return (
+    <SceneBoundary fallback={fallback}>
+      <Suspense fallback={fallback}><KeyboardScene mobile={mobile} onSelect={onSelect} /></Suspense>
+    </SceneBoundary>
+  );
+}
+
 export default function SkillKeyboard() {
   const mobile = useMediaQuery("(max-width: 768px), (max-width: 950px) and (max-height: 575px) and (pointer: coarse)");
   const [selected, setSelected] = useState(null);
   const needsAudioGesture = useSyncExternalStore(keySounds.subscribeToActivation, keySounds.hoverNeedsActivation);
   const skill = SKILLS[selected];
   const onSelect = mobile ? setSelected : undefined;
-  const fallback = <SkillKeypad onSelect={onSelect} />;
   return (
     <section
       id="skills"
@@ -208,9 +219,7 @@ export default function SkillKeyboard() {
         {skill && <><strong>{skill.label}</strong><span>{skill.shortDescription}</span></>}
       </output>}
       <LazyMount className="w-full min-h-0 flex-1" rootMargin={mobile ? "150px 0px" : "600px 0px"} unmountWhenFar={mobile}>
-        <SceneBoundary fallback={fallback}>
-          <Suspense fallback={fallback}><KeyboardScene mobile={mobile} onSelect={onSelect} /></Suspense>
-        </SceneBoundary>
+        <SkillInstrument mobile={mobile} onSelect={onSelect} />
       </LazyMount>
       {!mobile && <p className="skills-audio-hint" role="status">
         {needsAudioGesture && "Press 1 to hear the keys."}

@@ -46,8 +46,7 @@
   isolation: isolate;
 }
 .photograph,
-.photographic-print,
-.portrait-scene {
+.photographic-print {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -69,9 +68,7 @@
   top: 2.5%;
   left: 50%;
   transform: translateX(-50%);
-}
-.portrait-scene {
-  visibility: hidden;
+  transform-origin: top center;
 }
 .opening-copy {
   position: absolute;
@@ -133,7 +130,6 @@
   right: 4.7vw;
   text-align: right;
   color: #e9e9e9;
-  opacity: var(--opening-opacity, 1);
   font:
     550 clamp(10px, 0.84vw, 14px) / 1.4 Onest,
     sans-serif;
@@ -151,8 +147,7 @@
   text-transform: none;
   color: #b7b7b7;
 }
-.photograph::before {
-  content: "";
+.opening-glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -160,7 +155,6 @@
     #b9b9b92f,
     transparent 96%
   );
-  opacity: var(--opening-opacity, 1);
 }
 .folio-index {
   display: flex;
@@ -217,7 +211,7 @@
 }
 .photograph {
   overflow: hidden;
-  background: #080808 url("/assets/hero/studio-light.webp") center / 100% 100%;
+  background: #080808 url("/assets/hero/studio-light.jpg") center / 100% 100%;
   height: 100svh;
 }
 .overview-anchor {
@@ -241,7 +235,7 @@
     url("/assets/hero/dipti-silver.webp") calc(var(--static-subject-left))
       calc(var(--static-subject-top)) / auto var(--static-subject-height)
       no-repeat,
-    url("/assets/hero/studio-light.webp") center / 100% 100%;
+    url("/assets/hero/studio-light.jpg") center / 100% 100%;
   --static-subject-height: calc(var(--subject-height) * 100svh);
   --static-subject-left: calc(
     100vw * var(--subject-x) - var(--static-subject-height) * 0.40014
@@ -261,8 +255,7 @@
   height: min(57svh, 49vw);
   transform: translateY(-50%);
 }
-.story-layout::before {
-  content: "";
+.reading-light {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -271,7 +264,6 @@
     #050505b8 15%,
     transparent 95%
   );
-  opacity: var(--reading-light, 1);
 }
 .overview-copy {
   position: relative;
@@ -355,12 +347,6 @@
 .is-spatial .opening-copy {
   z-index: 2;
 }
-.has-webgl .photographic-print {
-  visibility: hidden;
-}
-.has-webgl .portrait-scene {
-  visibility: visible;
-}
 @media (min-width: 701px) and (max-aspect-ratio: 1/1) {
   .story-layout {
     padding-inline: 5vw;
@@ -391,8 +377,8 @@
   --compact-photo-top: clamp(54px, 9svh, 84px);
 }
 .is-compact .story-stage::before,
-.is-compact .photograph::before,
-.is-compact .story-layout::before {
+.is-compact .opening-glow,
+.is-compact .reading-light {
   display: none;
 }
 .is-compact .photograph {
@@ -507,7 +493,7 @@
   align-self: stretch;
   border: 0;
 }
-.is-compact.is-spatial .story-layout::before {
+.is-compact.is-spatial .reading-light {
   display: block;
   background: linear-gradient(
     180deg,
@@ -523,7 +509,7 @@
 }
 
 @media (orientation: portrait) and (max-height: 650px) {
-  .is-compact.is-spatial .story-layout::before {
+  .is-compact.is-spatial .reading-light {
     background: linear-gradient(180deg, transparent 8%, #080808b8 29%, #080808de 78%, #080808);
   }
 }
@@ -573,7 +559,7 @@
   .is-compact.is-spatial .overview-body p {
     font-size: clamp(0.82rem, 3.6svh, 0.92rem);
   }
-  .is-compact.is-spatial .story-layout::before {
+  .is-compact.is-spatial .reading-light {
     background: linear-gradient(90deg, transparent 23%, #08080899 57%, #080808 91%);
   }
 }

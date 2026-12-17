@@ -2,8 +2,8 @@ import { resumeUrl } from "../constants";
 
 export default function About() {
   return (
-    <section className="overview-copy" aria-labelledby="overview-heading">
-      <p className="overview-label">About me</p>
+    <section className="overview-copy" aria-labelledby="overview-label">
+      <p id="overview-label" className="overview-label">About me</p>
       <h2 id="overview-heading" tabIndex={-1}>
         {["Behind the", "intelligence."].map(
           (line) => (

@@ -4,7 +4,7 @@ export function playLandingEntrance(root, masthead, controller) {
   const { signal } = controller;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (motion.matches || window.scrollY > 2 || (location.hash && location.hash !== "#hero")) {
-    return Promise.resolve();
+    return;
   }
 
   const animations = [];
@@ -16,10 +16,11 @@ export function playLandingEntrance(root, masthead, controller) {
     if (start !== null) animation.startTime = start;
     animations.push(animation);
   }
-  function rise(element, pixels, duration, delay, opacity = "1") {
+  function rise(element, pixels, duration, delay) {
     animate(element, [
       { opacity: 0, translate: `0 ${pixels}px` },
-      { opacity, translate: "0 0" },
+      // The scroll animation controls the underlying opacity during entry.
+      { translate: "0 0" },
     ], duration, delay);
   }
 
@@ -41,8 +42,8 @@ export function playLandingEntrance(root, masthead, controller) {
   root.querySelectorAll(".opening-copy p > span").forEach((line, i) =>
     rise(line, 10, 510, 580 + i * 48));
   rise(masthead.querySelector(".signature"), 5, 430, 620);
-  rise(root.querySelector(".opening-role"), 5, 430, 650, "var(--opening-opacity, 1)");
-  rise(root.querySelector(".opening-feature"), 10, 520, 710, "var(--opening-opacity, 1)");
+  rise(root.querySelector(".opening-role"), 5, 430, 650);
+  rise(root.querySelector(".opening-feature"), 10, 520, 710);
   root.querySelectorAll(".feature-art").forEach((art, i) => {
     animate(art, [
       { opacity: 0, translate: "-12% 12%", rotate: "-3deg" },
@@ -68,5 +69,5 @@ export function playLandingEntrance(root, masthead, controller) {
     animations.forEach(animation => animation.cancel());
   }, { once: true });
 
-  return Promise.allSettled(animations.map(animation => animation.finished)).then(finish);
+  Promise.allSettled(animations.map(animation => animation.finished)).then(finish);
 }

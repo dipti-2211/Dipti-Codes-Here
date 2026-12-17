@@ -33,9 +33,34 @@ function linkFor(project, label) {
   return project.case_study_link || project.source_code_link;
 }
 
+function animatePanel(slot) {
+  return gsap.context(() => {
+    const panel = slot.querySelector(".work-panel");
+    const curtain = slot.querySelector(".work-curtain");
+    // The smaller cards sweep through the frame while the larger cards drift.
+    // Measure the stationary slot so moving the artwork cannot move its trigger.
+    const travel = () => {
+      const small = slot.classList.contains("slot-small");
+      return innerWidth <= 700 ? Math.min(75, innerHeight * .08) : Math.min(innerWidth * (small ? .26 : .0624), innerHeight * (small ? .46 : .11));
+    };
+    gsap.fromTo(panel, { y: travel }, { y: () => -travel(), ease: "none",
+      scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: .65, invalidateOnRefresh: true } });
+    gsap.fromTo(curtain, { scaleY: .2 }, {
+      scaleY: 0, ease: "power2.out",
+      scrollTrigger: { trigger: slot, start: "top 98%", end: "center 68%", scrub: .45, invalidateOnRefresh: true },
+    });
+    if (slot.matches('[data-project="vision"], [data-project="automations"]')) {
+      gsap.from(panel.querySelectorAll(".work-caption, .work-abstract, .work-links"), {
+        y: 22, opacity: .65, stagger: .09, duration: .55, ease: "power2.out",
+        scrollTrigger: { trigger: panel.querySelector(".work-caption"), start: "top 98%", once: true },
+      });
+    }
+  }, slot);
+}
+
 function WorkPanel({ panel, reduced }) {
   const project = projects.find(item => item.slug === panel.project);
-  const ref = useRef(null);
+  const slot = useRef(null);
   const video = useRef(null);
   const startTimer = useRef(null);
   const [near, setNear] = useState(false);
@@ -50,13 +75,26 @@ function WorkPanel({ panel, reduced }) {
   const href = linkFor(project, panel.action);
 
   useEffect(() => {
-    if (!panel.film) return;
+    if (near) return;
+    // Prepare the poster and scroll effects before the slot comes on screen.
     const preload = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setNear(true);
         preload.disconnect();
       }
-    }, { rootMargin: "350px" });
+    }, { rootMargin: "800px 0px" });
+    preload.observe(slot.current);
+    return () => preload.disconnect();
+  }, [near]);
+
+  useLayoutEffect(() => {
+    if (!near || reduced) return;
+    const context = animatePanel(slot.current);
+    return () => context.revert();
+  }, [near, reduced]);
+
+  useEffect(() => {
+    if (!near || !panel.film) return;
     const playback = new IntersectionObserver(([entry]) => {
       clearTimeout(startTimer.current);
       setVisible(entry.isIntersecting);
@@ -64,16 +102,15 @@ function WorkPanel({ panel, reduced }) {
       else if (!reduced) startTimer.current = setTimeout(() => setEnabled(true), 420);
     }, { rootMargin: "0px 0px -18% 0px" });
     const sync = () => setHidden(document.hidden);
-    preload.observe(ref.current);
-    playback.observe(ref.current.querySelector(".work-picture"));
+    sync();
+    playback.observe(slot.current.querySelector(".work-picture"));
     document.addEventListener("visibilitychange", sync);
     return () => {
       clearTimeout(startTimer.current);
-      preload.disconnect();
       playback.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [panel.film, reduced]);
+  }, [near, panel.film, reduced]);
 
   function play(el) {
     el.play().catch(error => {
@@ -99,8 +136,8 @@ function WorkPanel({ panel, reduced }) {
     play(el);
   }
 
-  return <div className={'work-slot slot-' + (panel.size || 'large')} data-project={panel.project}>
-    <article ref={ref} className="work-panel" aria-label={project.name + " " + panel.action}>
+  return <div ref={slot} className={'work-slot slot-' + (panel.size || 'large')} data-project={panel.project}>
+    <article className="work-panel" aria-label={project.name + " " + panel.action}>
       <div className="work-meta">
         {panel.film && !failed && <button type="button" aria-label={"Preview " + project.name} aria-pressed={playing} onClick={toggleFilm}>
           Preview<span className="work-switch" aria-hidden="true"><i /></span>
@@ -108,7 +145,7 @@ function WorkPanel({ panel, reduced }) {
       </div>
       <a target="_blank" rel="noopener noreferrer" href={href} className="work-picture" aria-label={panel.action + " — " + project.name}>
         {panel.film && !failed ? <video ref={video} muted playsInline loop preload="none" aria-hidden="true"
-          src={near ? src : undefined} poster={poster}
+          src={near ? src : undefined} poster={near ? poster : undefined}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
           : <img src={poster} loading="lazy" alt="" />}
         <span className="work-curtain" aria-hidden="true" />
@@ -134,28 +171,6 @@ export default function Works() {
         yPercent: 110, duration: .92, stagger: .035, ease: "power3.out",
         scrollTrigger: { trigger: ".work-heading", start: "top 97%", once: true },
       });
-      for (const slot of section.current.querySelectorAll(".work-slot")) {
-        const panel = slot.querySelector(".work-panel");
-        const curtain = slot.querySelector(".work-curtain");
-        // The smaller cards sweep through the frame while the larger cards drift.
-        // Measure the stationary slot so moving the artwork cannot move its trigger.
-        const travel = () => {
-          const small = slot.classList.contains("slot-small");
-          return innerWidth <= 700 ? Math.min(75, innerHeight * .08) : Math.min(innerWidth * (small ? .26 : .0624), innerHeight * (small ? .46 : .11));
-        };
-        gsap.fromTo(panel, { y: travel }, { y: () => -travel(), ease: "none",
-          scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: .65, invalidateOnRefresh: true } });
-        gsap.fromTo(curtain, { scaleY: .2 }, {
-          scaleY: 0, ease: "power2.out",
-          scrollTrigger: { trigger: slot, start: "top 98%", end: "center 68%", scrub: .45, invalidateOnRefresh: true },
-        });
-        if (slot.matches('[data-project="vision"], [data-project="automations"]')) {
-          gsap.from(panel.querySelectorAll(".work-caption, .work-abstract, .work-links"), {
-            y: 22, opacity: .65, stagger: .09, duration: .55, ease: "power2.out",
-            scrollTrigger: { trigger: panel.querySelector(".work-caption"), start: "top 98%", once: true },
-          });
-        }
-      }
     }, section);
     return () => context.revert();
   }, [reduced]);

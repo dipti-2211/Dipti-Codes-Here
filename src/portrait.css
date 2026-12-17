@@ -1,5 +1,5 @@
-@font-face{font-family:Instrument;src:url('/fonts/InstrumentSerif-Regular.ttf');font-display:swap}
-@font-face{font-family:Instrument;src:url('/fonts/InstrumentSerif-Italic.ttf');font-style:italic;font-display:swap}
+@font-face{font-family:Instrument;src:url('/fonts/InstrumentSerif-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Instrument;src:url('/fonts/InstrumentSerif-Italic.woff2') format('woff2');font-style:italic;font-display:swap}
 
 .skill-list{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;font-size:12px;color:#bab0a7}
 .skill-list summary{cursor:pointer;width:max-content;margin:auto}
@@ -9,6 +9,8 @@
 @media (max-height:700px){#skills h2{margin-top:12px;font-size:3rem}}
 
 #skills{scroll-margin-top:75px}
+/* Keep room for the key faces and labels in short desktop windows. */
+#skills:not(.skills-compact){min-height:36rem}
 #skills:where(.skills-compact){height:auto;padding:2.25rem 0 2.75rem}
 #skills:where(.skills-compact) h2{margin:0;font-size:clamp(2.5rem,10vw,3.6rem)}
 #skills:where(.skills-compact) > .flex-1{flex:none;height:clamp(18rem,92vw,31rem)}

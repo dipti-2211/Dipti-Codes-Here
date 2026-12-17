@@ -78,7 +78,7 @@ export default function Achievement() {
           setActive(index);
         }
         if (!reduced) backdrop?.draw(progress);
-        root.style.setProperty("--read", String(progress));
+        rail.style.setProperty("--read", String(progress));
         rail.style.setProperty("--travel", progress * span + "px");
       }
       const focalLine = () => small ? Math.max(innerHeight * .5, header.offsetHeight + 56) : innerHeight * .5;

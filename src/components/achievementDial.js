@@ -18,8 +18,11 @@ export function createClockDial(canvas) {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const pixelsWide = Math.round(width * dpr);
+      const pixelsHigh = Math.round(height * dpr);
+      if (canvas.width === pixelsWide && canvas.height === pixelsHigh) return;
+      canvas.width = pixelsWide;
+      canvas.height = pixelsHigh;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     },
     draw(progress) {

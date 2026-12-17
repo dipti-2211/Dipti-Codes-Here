@@ -1,5 +1,5 @@
 @font-face{font-family:Onest;src:url("/fonts/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
-.achievement-story{--paper:#eeeae2;--accent:#fff1a8;--read:0;position:relative;isolation:isolate;color:var(--paper);background:#000;scroll-margin-top:0}
+.achievement-story{--paper:#eeeae2;--accent:#fff1a8;position:relative;isolation:isolate;color:var(--paper);background:#000;scroll-margin-top:0}
 .achievement-story *{font-family:Onest,system-ui,sans-serif}
 .achievement-light{position:sticky;top:0;height:100svh;margin-bottom:-100svh;overflow:hidden;z-index:-2;pointer-events:none;background:radial-gradient(circle,#c5b5a511 .9px,transparent 1.6px) 0 0/26px 26px}
 .achievement-light i{position:absolute;inset:0;opacity:0;transition:opacity 1.15s ease;background:radial-gradient(ellipse 53% 70% at 24% 47%,var(--glow),transparent 76%),radial-gradient(ellipse 42% 57% at 82% 78%,var(--shade),transparent 82%)}
@@ -29,7 +29,7 @@
 .achievement-history a{display:inline-block;margin-top:.8rem;font-size:.875rem;color:#e5d7b1;text-underline-offset:4px;text-decoration:underline}
 .achievement-history a:hover,.achievement-history a:focus-visible{color:white}
 .achievement-rail{position:absolute;left:.44rem;width:2px;background:#e8e4e029}
-.achievement-rail i{transform:scaleY(var(--read))}
+.achievement-rail i{transform:scaleY(var(--read,0))}
 .achievement-rail b{position:absolute;left:50%;top:0;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .24rem #fff1a815,0 0 12px #fff1a824;transform:translate(-50%,calc(var(--travel,0px) - 50%))}
 @media(max-width:767px){
   .achievement-layout{width:auto;display:block;margin:0 1.35rem}

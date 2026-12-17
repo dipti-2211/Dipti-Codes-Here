@@ -1,5 +1,5 @@
-// Paint in photo coordinates so the stroke follows the same crop in CSS and WebGL.
-export function attachPortraitInk(stage, canvas, pick, invalidate) {
+// Paint in photo coordinates so the stroke follows the crop through the zoom.
+export function attachPortraitInk(stage, canvas, pick) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
   const { width, height } = canvas;
@@ -31,7 +31,6 @@ export function attachPortraitInk(stage, canvas, pick, invalidate) {
     cancelAnimationFrame(frame);
     frame = 0;
     ctx.clearRect(0, 0, width, height);
-    invalidate(false);
   }
   function dab(point, scale, opacity) {
     const r = point.radius * scale;
@@ -53,7 +52,6 @@ export function attachPortraitInk(stage, canvas, pick, invalidate) {
       ctx.drawImage(illuminated, 0, 0);
       ctx.globalCompositeOperation = "source-over";
     }
-    invalidate(Boolean(tip || trail.length));
     if (trail.length) schedule();
   }
   function schedule() {

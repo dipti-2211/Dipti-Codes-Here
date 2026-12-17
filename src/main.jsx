@@ -1,6 +1,5 @@
 import { lazy, Suspense, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import keySounds from "./utils/keySounds";
 import Navbar from "./components/Navbar";
 import PortraitHero from "./components/PortraitHero";
 import Achievement from "./components/Achievement";
@@ -62,5 +61,4 @@ function App() {
   );
 }
 
-keySounds.loadKeyVariations();
 createRoot(document.getElementById("root")).render(<App />);

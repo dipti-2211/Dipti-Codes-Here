@@ -12,7 +12,7 @@ export default function PortraitHero() {
   const inFlowAbout = compact && reduced;
   usePhotographicStory(root, compact, reduced);
   const overviewAnchor = (
-    <div id="about" className="overview-anchor" tabIndex="-1" aria-label="About me" />
+    <div id="about" className="overview-anchor" tabIndex="-1" />
   );
   return (
     <section
@@ -28,6 +28,7 @@ export default function PortraitHero() {
           role="img"
           aria-label="Black and white portrait of Dipti Singh"
         >
+          <div className="opening-glow" />
           <div className="print-slot">
             <div className="photographic-print">
               <img
@@ -44,7 +45,6 @@ export default function PortraitHero() {
               />
             </div>
           </div>
-          <canvas className="portrait-scene" aria-hidden="true" />
         </div>
         {!compact && <div className="opening-role">
           BUILDING INTELLIGENT SYSTEMS
@@ -67,6 +67,7 @@ export default function PortraitHero() {
         </div>
         {!compact && <FeaturedBuild />}
         <div className="story-layout">
+          <div className="reading-light" aria-hidden="true" />
           {inFlowAbout && overviewAnchor}
           <About />
         </div>

@@ -23,8 +23,8 @@ function maskParagraph(p) {
   const lines = [];
   let start = 0,
     lastTop;
-  for (let i = 0; i < text.length; i++) {
-    if (/\s/.test(text[i])) continue;
+  // A browser can also break a line after a hyphen, as in "real-world".
+  for (const { index: i } of text.matchAll(/[^\s-]+/g)) {
     range.setStart(node, i);
     range.setEnd(node, i + 1);
     const top = range.getBoundingClientRect().top;
@@ -62,17 +62,19 @@ export default function usePhotographicStory(ref, compact, reduced) {
     const sheet = root.querySelector(".photographic-print");
     const subject = sheet.querySelector(".studio-subject");
     const ink = sheet.querySelector(".portrait-ink");
-    const canvas = root.querySelector(".portrait-scene");
+    const shade = root.querySelector(".reading-light");
+    const openingLayers = [
+      intro, feature, root.querySelector(".opening-role"), root.querySelector(".opening-glow"),
+    ].filter(Boolean);
     const masthead = document.querySelector(".folio-masthead");
     const entrance = new AbortController();
-    const entered = playLandingEntrance(root, masthead, entrance);
+    playLandingEntrance(root, masthead, entrance);
     const overviewLabel = overview.querySelector(".overview-label");
     const resumeLink = overview.querySelector("a");
     const shortDesktop = window.matchMedia("(max-height: 579px)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    let stop, brushScene;
+    let stop;
     function pick(clientX, clientY) {
-      if (brushScene) return brushScene.pick(clientX, clientY);
       const crop = sheet.getBoundingClientRect();
       if (
         clientX < crop.left ||
@@ -94,8 +96,6 @@ export default function usePhotographicStory(ref, compact, reduced) {
       if (reduced || (!compact && shortDesktop.matches)) return;
       root.classList.add("is-spatial");
       let active = true,
-        scene,
-        lost = false,
         raf = 0,
         metrics,
         lines;
@@ -105,7 +105,7 @@ export default function usePhotographicStory(ref, compact, reduced) {
         mouseY = 0;
       const playhead = { progress: 0 };
       const overviewStart = compact ? 0.37 : 0.65;
-      let lastProgress, lastFrame, timeline, lastParagraphWidth, lastParagraphFont;
+      let lastProgress, timeline, lastParagraphWidth, lastParagraphFont;
       function measure() {
         if (!active) return;
         const bounds = stage.getBoundingClientRect(),
@@ -171,41 +171,33 @@ export default function usePhotographicStory(ref, compact, reduced) {
         const x = mix(startX, w / 2, enter);
         const y = mix(m.top + m.startH / 2, h / 2, enter);
         const portraitH = sourcePhotoH * magnification + 3 * (1 - enter);
-        const portraitW = (portraitH * 1122) / 1402;
         const center = mix(startX, w * m.photoX, enter);
         const top = mix(m.top + m.startH * 0.025, h * m.photoY, enter);
-        const imageH = portraitH / projectedH,
-          imageW = portraitW / projectedW;
-        const imageX = 0.5 + (center - x) / projectedW - imageW / 2;
-        const imageY = 0.5 + (top - y) / projectedH;
-        const frame = {
-          w,
-          h,
-          x,
-          y,
-          sheetW,
-          sheetH,
-          zoom,
-          enter,
-          imageX,
-          imageY,
-          imageW,
-          imageH,
-          pointerX: mouseX * 0.0025 * (1 - enter),
-          pointerY: mouseY * 0.0018 * (1 - enter),
-        };
-        lastFrame = frame;
-        if (scene && !lost) {
-          scene.render(frame);
-        } else {
-          sheet.style.width = sheetW + "px";
-          sheet.style.height = sheetH + "px";
-          sheet.style.transform = `translate3d(${x - m.left - sheetW / 2}px,${y - m.top - sheetH / 2}px,0) scale(${zoom})`;
-          sheet.style.setProperty("--solid-to", 78 + 21 * enter + "%");
-          const placement = `height:${imageH * 100}%;left:${(imageX + imageW / 2) * 100}%;top:${imageY * 100}%`;
-          subject.style.cssText = placement;
-          ink.style.cssText = placement;
-        }
+
+        // Project the two parallel planes directly. The foreground lifts
+        // toward the camera halfway through the zoom, inside the same crop.
+        const cameraZ = 1.6 / zoom;
+        const lift = 0.022 * Math.sin(Math.PI * enter);
+        const depthScale = cameraZ / (cameraZ - lift);
+        const panX = -mouseX * 0.0025 * (1 - enter) * h * zoom;
+        const panY = mouseY * 0.0018 * (1 - enter) * h * zoom;
+        const scaleX = projectedW / m.startW;
+        const scaleY = projectedH / m.startH;
+        const dx = x + panX - startX;
+        const dy = y + panY - (m.top + m.startH / 2);
+        sheet.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scaleX},${scaleY})`;
+        if (scrolled) sheet.style.setProperty("--solid-to", 78 + 21 * enter + "%");
+
+        // Undo the crop's nonuniform scale for the photograph and ink.
+        // Their layout boxes stay fixed throughout the animation.
+        const imageScale = portraitH * depthScale / (sourcePhotoH + 3);
+        const imageX = center - x + (center + panX - w / 2) * (depthScale - 1);
+        const imageY = top - y + (top + panY - h / 2) * (depthScale - 1);
+        const offsetX = imageX / scaleX;
+        const offsetY = imageY / scaleY + m.startH * 0.475;
+        const placement = `translate3d(calc(-50% + ${offsetX}px),${offsetY}px,0) scale(${imageScale / scaleX},${imageScale / scaleY})`;
+        subject.style.transform = placement;
+        ink.style.transform = placement;
         if (moving && p < 0.91) schedule();
         if (!scrolled) return;
         const separate = phase(p, 0.05, compact ? 0.52 : 0.43);
@@ -216,16 +208,15 @@ export default function usePhotographicStory(ref, compact, reduced) {
           word.style.opacity = titleOpacity;
         });
         const openingOpacity = 1 - phase(p, 0.085, compact ? 0.36 : 0.21);
-        intro.style.opacity = openingOpacity;
-        stage.style.setProperty("--opening-opacity", openingOpacity);
+        for (const layer of openingLayers) layer.style.opacity = openingOpacity;
         feature?.toggleAttribute("inert", p >= 0.2);
         const navAway = enter * (1 - phase(p, 0.62, 0.92));
         masthead.style.setProperty("--nav-lift", -navAway * 6 + "px");
         masthead.style.setProperty("--nav-ink", 1 - navAway * 0.57);
         const readingLight = compact ? phase(p, 0.2, 0.62) : phase(p, 0.46, 0.78);
-        stage.style.setProperty("--reading-light", readingLight);
+        shade.style.opacity = readingLight;
         overview.style.visibility = p > (compact ? 0.34 : 0.62) ? "visible" : "hidden";
-        overview.inert = p < (compact ? 0.74 : 0.84);
+        overview.toggleAttribute("inert", p < (compact ? 0.74 : 0.84));
         if (p >= 0.98 && document.activeElement === anchor) {
           heading.focus({ preventScroll: true });
         }
@@ -250,23 +241,6 @@ export default function usePhotographicStory(ref, compact, reduced) {
         targetX = targetY = 0;
         schedule();
       }
-      function contextLost(e) {
-        e.preventDefault();
-        lost = true;
-        brushScene = undefined;
-        root.classList.remove("has-webgl");
-        lastProgress = undefined;
-        paint();
-      }
-      function contextRestored() {
-        lost = false;
-        if (scene && lastFrame) {
-          brushScene = scene;
-          scene.updateInk(false);
-          scene.render(lastFrame);
-          root.classList.add("has-webgl");
-        }
-      }
       measure();
       timeline = gsap.to(playhead, {
         progress: 1,
@@ -286,42 +260,18 @@ export default function usePhotographicStory(ref, compact, reduced) {
       document.fonts.ready.then(() => { lastParagraphFont = undefined; measure(); });
       stage.addEventListener("pointermove", pointer);
       stage.addEventListener("pointerleave", center);
-      // Three r149 reads image.width/height when allocating texture storage.
-      const portrait = new Image();
-      portrait.src = subject.currentSrc || subject.src;
-      entered.then(() => {
-        if (active) return Promise.all([import("./photographicScene"), portrait.decode()]);
-      })
-        .then(result => {
-          if (!active || !result) return;
-          const [module] = result;
-          scene = module.createPhotographicScene(canvas, portrait, ink);
-          if (!scene) return;
-          brushScene = scene;
-          canvas.addEventListener("webglcontextlost", contextLost);
-          canvas.addEventListener("webglcontextrestored", contextRestored);
-          scene.render(lastFrame);
-          root.classList.add("has-webgl");
-        })
-        .catch(() => {
-          /* The CSS print follows the same measured path. */
-        });
       stop = () => {
         active = false;
         cancelAnimationFrame(raf);
         observer.disconnect();
         timeline.scrollTrigger.kill();
         timeline.kill();
-        stage.style.removeProperty("--reading-light");
-        stage.style.removeProperty("--opening-opacity");
+        shade.style.removeProperty("opacity");
+        for (const layer of openingLayers) layer.style.removeProperty("opacity");
         feature?.removeAttribute("inert");
         stage.removeEventListener("pointermove", pointer);
         stage.removeEventListener("pointerleave", center);
-        canvas.removeEventListener("webglcontextlost", contextLost);
-        canvas.removeEventListener("webglcontextrestored", contextRestored);
-        brushScene = undefined;
-        scene?.dispose();
-        root.classList.remove("is-spatial", "has-webgl");
+        root.classList.remove("is-spatial");
         overview.inert = false;
         overview.querySelectorAll(".overview-body p").forEach((p) => {
           p.textContent = p.textContent.trim();
@@ -331,7 +281,6 @@ export default function usePhotographicStory(ref, compact, reduced) {
           sheet,
           subject,
           ink,
-          intro,
           ...words,
           ...overview.querySelectorAll("[style]"),
         ].forEach((el) => el.removeAttribute("style"));
@@ -344,9 +293,7 @@ export default function usePhotographicStory(ref, compact, reduced) {
       if (!root.classList.contains("is-spatial")) heading.focus({ preventScroll: true });
     }
     setup();
-    const detachInk = attachPortraitInk(stage, ink, pick, (visible) =>
-      brushScene?.updateInk(visible),
-    );
+    const detachInk = attachPortraitInk(stage, ink, pick);
     anchor.addEventListener("focus", focusStaticOverview);
     if (!compact && !reduced) shortDesktop.addEventListener("change", setup);
     return () => {

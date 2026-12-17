@@ -33,7 +33,7 @@ export default function FeaturedBuild() {
             onPointerEnter={event => { if (event.pointerType !== "touch") setSelected(index); }}
             onFocus={() => setSelected(index)} onClick={() => setSelected(index)}
             onKeyDown={event => navigate(event, index)}>
-            <span className="feature-art"><img alt="" src={build.image} draggable="false" /></span>
+            <span className="feature-art"><img alt="" src={build.thumbnail || build.image} decoding="async" draggable="false" /></span>
             <span className="feature-card-name">{build.name}</span>
           </a>
         ))}
