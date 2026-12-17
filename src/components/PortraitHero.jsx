@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import usePhotographicStory from "./hero/usePhotographicStory";
 import useMediaQuery from "../utils/useMediaQuery";
 import About from "./About";

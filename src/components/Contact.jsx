@@ -1,9 +1,8 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { FiArrowUpRight, FiFileText, FiMail } from "react-icons/fi";
 import { SiCodechef, SiLeetcode } from "react-icons/si";
 import { resumeUrl } from "../constants";
-import useSoundCue from "../reactbits/hooks/useSoundCue";
 import "./contact.css";
 
 const contacts = [
@@ -16,13 +15,18 @@ const contacts = [
 ];
 const emptyForm = { name: "", email: "", message: "" };
 
+async function playConfirmation() {
+  const sound = new Audio("/assets/sounds/notification.mp3");
+  sound.volume = 0.5;
+  await sound.play();
+}
+
 export default function Contact() {
   const section = useRef(null);
   const pending = useRef(false);
   const [sending, setSending] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [feedback, setFeedback] = useState(null);
-  const { play } = useSoundCue("notification");
 
   useLayoutEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -78,7 +82,7 @@ export default function Contact() {
       }
       setForm(emptyForm);
       setFeedback({ kind: "success", text: "Thanks for reaching out. Your message has been sent to Dipti." });
-      play("notification");
+      playConfirmation().catch(() => { /* Delivery succeeded even if playback is blocked. */ });
     } catch {
       setFeedback({ kind: "error", text: "Delivery could not be confirmed. Try again or use the email icon to reach Dipti directly." });
     } finally {

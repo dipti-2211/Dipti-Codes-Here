@@ -8,11 +8,9 @@ const LazyMount = ({
   children,
   rootMargin = "600px 0px",
   className,
-  style,
   // Free GPU memory: unmount again once scrolled well away (phones crash
   // when several WebGL contexts stay alive at once).
   unmountWhenFar = false,
-  onUnmount,
 }) => {
   const ref = useRef(null);
   const [mounted, setMounted] = useState(false);
@@ -31,17 +29,16 @@ const LazyMount = ({
           if (!unmountWhenFar) observer.disconnect();
         } else if (unmountWhenFar) {
           setMounted(false);
-          if (onUnmount) onUnmount();
         }
       },
       { rootMargin }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [rootMargin, unmountWhenFar]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rootMargin, unmountWhenFar]);
 
   return (
-    <div ref={ref} className={className} style={style}>
+    <div ref={ref} className={className}>
       {mounted ? children : null}
     </div>
   );

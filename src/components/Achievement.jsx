@@ -1,10 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import { achievements } from "../constants";
 import { trackEvent } from "../utils/analytics";
 import { createClockDial } from "./achievementDial.js";
-import useMilestoneChime from "./useMilestoneChime";
+import keySounds from "../utils/keySounds";
 import "./achievement.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,7 +34,6 @@ export default function Achievement() {
   const canvas = useRef(null);
   const [active, setActive] = useState(0);
   const selected = achievements[active];
-  const chime = useMilestoneChime();
 
   useEffect(() => {
     // The fragment can be resolved before React has mounted the timeline.
@@ -73,7 +72,7 @@ export default function Achievement() {
         if (index !== current) {
           if (scrolling && current !== undefined) {
             const bounds = root.getBoundingClientRect();
-            if (bounds.top < innerHeight && bounds.bottom > 0) chime();
+            if (bounds.top < innerHeight && bounds.bottom > 0) keySounds.playRotary();
           }
           current = index;
           setActive(index);
@@ -99,7 +98,7 @@ export default function Achievement() {
       return () => { observer.disconnect(); cancelAnimationFrame(refreshFrame); };
     });
     return () => media.revert();
-  }, [chime]);
+  }, []);
 
   return <section ref={section} id="achievements" className="achievement-story" data-tone={active % 4} aria-labelledby="achievement-heading" data-chapter={active}>
     <div className="achievement-light" aria-hidden="true"><i /><i /><i /><i /></div>

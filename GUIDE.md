@@ -4,7 +4,7 @@ Use this file to turn a request about something visible on the website into a sm
 
 ## Deployment
 
-Use a static host with the repository root as the build directory and `dist/` as its publish directory. The site uses absolute asset paths and expects to be served at the domain root. The verified build used Node 20.19.3.
+Use a static host with the repository root as the build directory and `dist/` as its publish directory. The site uses absolute asset paths and expects to be served at the domain root. Use Node 20.19 or later in the 20.x series, or Node 22.12 or later. The verified build used Node 20.19.3.
 
 ```sh
 npm ci
@@ -14,19 +14,19 @@ npm run build
 
 For a local release preview, run `npm run preview` after the build. Publish the **contents of `dist/`** with their directories intact. The homepage uses hash navigation. Serve the two case-study HTML files directly. The deployed site needs no Node process or private environment variables. The contact form posts to its configured Formspree endpoint.
 
-### Release audit · 11 December 2026
+### Release audit · 17 December 2026
 
 | Measure | Before cleanup | Audited build |
 | --- | ---: | ---: |
-| Production output, uncompressed | 25.47 MB | 14.49 MB |
-| Files in the publish directory | 107 | 65 |
-| Packages in the lockfile, including optional platform packages | 242 | 161 |
+| Production output, uncompressed | 14.29 MB | 14.05 MB |
+| Files in the publish directory | 77 | 71 |
+| npm advisories across application and build tools | 12 | 0 |
 
-These are disk sizes in decimal MB. Browsers load the homepage, fonts, gallery media and lazy 3D modules at different times. The interactive Spline keyboard accounts for the largest generated chunks.
+The sizes use decimal MB. The largest chunks are the lazy Spline runtime and its physics module. The initial page loads the sound module and main application separately.
 
-A clean lockfile install, type check, and production build passed. The clean build matched the workspace build byte for byte. Chrome checks at desktop and phone widths covered the hero, featured deck, timeline audio, all eight gallery videos, the 3D and fallback skills keyboards, both case studies, workflow JSON and résumé PDF. The contact form retained the message on a simulated service error and reset it on a simulated success. Live delivery to the recipient and external project availability were outside those checks.
+A clean install from the lockfile passed `npm ls --all`, the configured TypeScript check and the production build. All 71 output files matched the workspace build byte for byte. The full npm audit found no known advisories at the time of testing. The project has `checkJs` disabled. An additional run with JavaScript checking enabled flagged type annotations and inference issues in JSX, browser APIs and library declarations.
 
-At audit time, `npm audit --omit=dev` reported zero known production dependency vulnerabilities. The full audit reported 11 development-tool findings (7 high, 3 moderate, 1 low), including Vite and its build dependencies. Toolchain remediation remains open. Run both audits again when updating the lockfile.
+Chrome checks covered the desktop and emulated phone layouts, timeline audio, all eight gallery videos, the 3D and fallback keyboards, both case studies, workflow JSON and résumé PDF. The form retained the message on a simulated error and reset it on a simulated success. No message was sent. Automated requests to the LinkedIn and LeetCode profiles were blocked. The remaining external links returned successful HTTP responses.
 
 For a Git-based deployment, include the new source, media, public files and lockfile in the deployment commit. The host builds from the committed tree. For a direct static upload, use the built files in `dist/`.
 
@@ -58,7 +58,7 @@ When a reload of `/#skills` leaves the viewport at the start of the page, `App` 
 
 | Document order | Mount or fragment | Behavior to preserve |
 | --- | --- | --- |
-| App shell | `AudioProvider` → wrapper | Skip-to-content button focuses `main#main-content[tabindex="-1"]`. The wrapper has an inline dark background. GSAP, CSS, Web Animations, video, and Spline each handle motion preferences separately. |
+| App shell | Wrapper in `App` | Skip-to-content button focuses `main#main-content[tabindex="-1"]`. The wrapper has an inline dark background. GSAP, CSS, Web Animations, video, and Spline each handle motion preferences separately. |
 | Masthead | `Navbar` → `.folio-masthead .signature` | Fixed signature opens `#hero` in a new tab. The header ignores pointer input except on its link. Difference blending keeps it visible across backgrounds. The hero drives its opacity and lift. |
 | Opening and About | `PortraitHero#hero` contains the `#about` anchor, portrait, opening copy, desktop featured deck, and `About` | The portrait zoom leads into `#overview-heading`. The phone layout uses a shorter scroll distance. |
 | Timeline | `Achievement` → `#achievements` | Scroll highlights each milestone and plays the rotary tick at 40% by default. |
@@ -80,7 +80,6 @@ The six records in [src/constants/index.js](src/constants/index.js) supply conte
 | `image` | Public URL of the hero thumbnail. Also the poster when a panel uses `poster: true`, and the image for a still-only panel. |
 | `case_study_link`, `source_code_link` | The featured heading and gallery Case study link use `case_study_link || source_code_link`. Supply a reachable destination. |
 | `live_demo_link` | Gallery actions other than the exact string `"Case study"` use this field, including `"Watch demo"` and `"Website"`. Add such an action only when the URL exists. |
-| `images`, `features`, `tags` | Optional project notes and alternate artwork. The current gallery and featured deck read the display fields above. |
 
 ### Add a project
 
@@ -97,7 +96,6 @@ The following example adds one still-image project to both views. Replace the sa
      description: "Atlas compares walking routes by distance and elevation.",
      image: "/assets/projects/atlas.jpg",
      case_study_link: "/case-studies/atlas.html",
-     tags: [],
    }
    ```
 
@@ -247,7 +245,7 @@ The starting print, final crop, and About copy share one coordinate system. Most
 
 ## Achievements
 
-Edit `achievements` in [src/constants/index.js](src/constants/index.js). The ordered array currently runs from PARADOX (2026) through CUR Brains (2024). [Achievement.jsx](src/components/Achievement.jsx) generates the list, digit reels, active caption, rail, and reading position. [achievement.css](src/components/achievement.css) supplies layout and transitions. [achievementDial.js](src/components/achievementDial.js) draws the clock. [useMilestoneChime.js](src/components/useMilestoneChime.js) makes the sound.
+Edit `achievements` in [src/constants/index.js](src/constants/index.js). The ordered array currently runs from PARADOX (2026) through CUR Brains (2024). [Achievement.jsx](src/components/Achievement.jsx) generates the list, digit reels, active caption, rail, and reading position. [achievement.css](src/components/achievement.css) supplies layout and transitions. [achievementDial.js](src/components/achievementDial.js) draws the clock. [keySounds.js](src/utils/keySounds.js) plays the rotary tick.
 
 **Add, remove, or move an entry.** Insert, delete, or reorder one record. The displayed order is the array order. Use a unique `title`, a four-character year **string** in `date`, a `distinction`, and `points` as an array (empty is supported). Add `link` and `linkLabel` together when linking recognition. For example, this entry has one point and omits the optional link.
 
@@ -269,7 +267,7 @@ Years are collected in first-occurrence order. `RollingYear` builds a reel for e
 | Clock depth and spin | `createClockDial` prebuilds paths for 60 ticks, every fifth major. `draw(progress)` projects 13 layers of circles, ticks and hands with depth-dependent radius/alpha and rotation. Edit depth/radius and rotation multipliers here, placement/mask/opacity in `.achievement-clock canvas`. DPR is capped at 1.5 and drawing follows scroll/refresh. |
 | Light and active text | `data-tone={active % 4}` crossfades four sticky radial-gradient layers over 1.15s on a dot field. A section-edge gradient fades the atmosphere. `--glow`, `--shade`, and nth-child rules own the palette. Changing the number of tones means updating layer markup, modulo, and selectors together. The active, hovered, or focused entry brightens, and the active date marker uses `--accent`. |
 | Year roll, caption rise, arrow | `.year-window` clips a 1em digit. `.year-reel` transitions .58s. The keyed caption replays `chapter-arrive` from 90% below over .42s. Recognition link arrows move (+2px, −2px) on hover/focus. Reduced motion keeps year/rail tracking, draws a static desktop dial, and suppresses these transitions. |
-| Rotary tick | Each visible milestone change plays the same short tick in either direction, including within one year. Gain defaults to 40% of the original recording and is capped there. Lower shared volume settings and mute still apply. [Rotary tick recording](src/assets/sounds/rotary-tick.wav) |
+| Rotary tick | Each visible milestone change plays the same short tick in either direction, including within one year. The rotary gain is 40% of the original recording. [Rotary tick recording](src/assets/sounds/rotary-tick.wav) |
 | Browser audio | Both sounds preload once per page and share an audio context across React component refreshes. A browser that restricts autoplay may require an ordinary page interaction before scroll cues are audible. A Skills key activation can play audio on the first interaction. Hiding the tab pauses playback. |
 | Recognition click | `trackEvent("achievement_link_click", { achievement: item.title })` dispatches a window event named `portfolio:achievement_link_click` from [analytics.js](src/utils/analytics.js). The link itself opens the record's URL. |
 
@@ -297,6 +295,7 @@ Both keyboards use the same held-key logic. Hovering plays the press once and ho
 **Common edits.**
 
 - To change what an existing key says, edit only its `label` and `shortDescription` in `SKILLS`. Keep its object ID and `name` stable. This updates scene text, flat keypad output, and Browse skills. Changing a legend or icon baked into the visual also requires matching scene artwork and flat image.
+- The selected name uses `#fff1a8`. The desktop scene uses `desktopHeadingId` in [SkillKeyboard.jsx](src/components/SkillKeyboard.jsx). Check this ID if you replace the Spline scene. Mobile and fallback headings use `.skills-selection strong` and `.keypad-detail strong` in [skill-keypad.css](src/components/skill-keypad.css).
 - To add a text-list skill, add a unique `{ name, label, shortDescription }` entry. For a new **physical key**, author a matching named group with a `keycap` child in the Spline scene, export it to the public asset, and add its shortcut and center to `skillKeys`. Update the fallback artwork and coordinates together. Preserve the runtime object and variable names above when exporting.
 - To remove a physical key, remove its fallback tuple, update scene bindings/artwork and flat artwork, then delete its data entry. A stale fallback tuple dereferences `SKILLS[name].label` and can break the whole fallback. To rebind a shortcut, update the tuple and the Spline event binding, then test both renderers.
 - To resize the keyboard, change the scene scale/position in `KeyboardScene`, the viewport/container heights in `SkillKeyboard` and `portrait.css`, or the flat tray size in `skill-keypad.css`, according to which rendering needs the change.
@@ -323,7 +322,7 @@ There are several contributors to the CSS cascade. For a layout edit, inspect th
 
 | File | Responsibility |
 | --- | --- |
-| [src/index.css](src/index.css) | Tailwind layers, self-hosted Poppins weights 400–900, universal box sizing, dark color scheme, smooth scrolling, and the black background. |
+| [src/index.css](src/index.css) | Tailwind layers, self-hosted Poppins weights 400, 600 and 700, universal box sizing, dark color scheme, smooth scrolling, and the black background. |
 | [src/portrait.css](src/portrait.css) | Instrument Serif regular/italic declarations under the family name `Instrument`, Browse skills layout, short and mobile skills sizing, skills hash offset. |
 | [src/editorial.css](src/editorial.css) | Instrument project titles and Skills heading, work abstract typography and gallery inset, achievement section-label adjustments, reduced-motion scroll behavior. |
 | [threshold.css](src/components/threshold.css) | Dipti Display, fixed signature, shared `.folio-index`, opening typography and light, hero/About layout, breakpoints, sticky and static stages. |
@@ -341,7 +340,7 @@ There are several contributors to the CSS cascade. For a layout edit, inspect th
 | `public/assets/work-films/` | Gallery previews and posters matched by basename. Video uses WebM. Any static case-study references must also remain valid. |
 | `public/assets/skills-keyboard.spline` | Interactive skills scene, requested as the section approaches the viewport. The gallery uses a recorded robot WebM. |
 | `public/fonts/` | Dipti Display, Onest, Instrument Serif, Poppins, and the accompanying font notices. |
-| `public/assets/sounds/` | Shared click and contact notification MP3s. |
+| `public/assets/sounds/` | Contact confirmation MP3. |
 | `public/case-studies/`, `public/favicon.svg`, `public/Dipti_Resumes.pdf` | Standalone HTML and workflow JSON, shared favicon, and local résumé option. |
 | `public/planet/`, `public/reference-license.txt` and asset license files | Attribution notices. The HTML head links the existing planet credit. |
 
@@ -349,7 +348,7 @@ Vite serves `public/` at the site root. For example, `public/assets/work-films/v
 
 **Audio.** Skills uses six recorded Rainy 75 press and release pairs. Wider caps and Enter or Space activations favor the deeper takes at a slightly lower pitch. The default level is 36%. Presses and releases overlap through a compressor and soft limiter, while the timeline uses its own 40% cap. Desktop hover can use preloaded media when Web Audio is suspended. If the browser blocks hover audio, Skills shows a short prompt to play the first key with `1`. The prompt clears when audio is available. An ordinary page interaction can activate audio, and a fresh touch can start its sound pair on lift. [Audio playback](src/utils/keySounds.js) · [Rainy 75 source and license](src/assets/sounds/rainy-75/README.md)
 
-Vite includes the rotary tick and first Rainy 75 pair with the page code. The other five pairs preload and become eligible for selection after both clips are ready. Each clip also has a native media element for browsers that need it. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js) · [Vite configuration](vite.config.js)
+Vite builds a separate sound module with the rotary tick and first Rainy 75 pair so they can decode while the main script downloads. The main script calls `loadKeyVariations()` to preload the five remaining pairs. Each pair becomes eligible when both clips are ready. Native media preloads the inline cues and backs up Web Audio if decoding fails. Volume limits live beside the sample imports. [Audio player](src/utils/keySounds.js) · [Vite configuration](vite.config.js)
 
 ## Add or remove a section
 
@@ -368,7 +367,7 @@ The root portrait originals are source artwork. The portfolio requests optimized
 
 ## Verification
 
-From the project root, install from the lockfile with `npm ci` when dependencies are missing. The checked-in `.npmrc` enables legacy peer dependency resolution. [package.json](package.json) defines the following commands.
+From the project root, install from the lockfile with `npm ci` when dependencies are missing. [package.json](package.json) defines the following commands.
 
 | Command | What it checks or serves |
 | --- | --- |

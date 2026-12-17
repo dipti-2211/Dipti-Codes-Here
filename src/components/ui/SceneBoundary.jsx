@@ -1,7 +1,7 @@
 import { supportsWebGL } from "../../utils/webGL";
-import React from "react";
+import { Component } from "react";
 
-export default class SceneBoundary extends React.Component {
+export default class SceneBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError() {

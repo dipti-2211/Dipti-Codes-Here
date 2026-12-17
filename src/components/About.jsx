@@ -1,4 +1,3 @@
-import React from "react";
 import { resumeUrl } from "../constants";
 
 export default function About() {

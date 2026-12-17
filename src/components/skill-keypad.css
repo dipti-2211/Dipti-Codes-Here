@@ -1,7 +1,7 @@
 .skill-keypad { height: 100%; display: grid; align-content: center; justify-items: center; position: relative; }
 .keypad-detail { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:1; text-align:center; width:min(90%,44ch); color:#eee; }
 .keypad-detail strong,.keypad-detail span { display:block; }
-.keypad-detail strong { font-size:clamp(1.25rem,2.5vw,2rem); }
+.keypad-detail strong { font-size:clamp(1.25rem,2.5vw,2rem); color:#fff1a8; }
 .keypad-detail span { font-size:clamp(.75rem,1.5vw,1rem); color:#c6c4c2; }
 .keypad-tray { width:min(100%,142svh,1330px); aspect-ratio:5/3; position:relative; background: url(/assets/personal/skill-keys.jpg) center / 100% 100%; }
 .skill-key { --key-travel: 0; position:absolute; width:10%; height:13.8889%; background-color:transparent; touch-action:manipulation;

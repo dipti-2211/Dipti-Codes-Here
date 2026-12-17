@@ -16,6 +16,7 @@ import {
   Vector2,
   WebGLRenderer,
 } from "three";
+import { getSceneContext } from "../../utils/webGL";
 
 // The camera looks straight down -Z. One world unit fills the viewport height
 // at rest, matching the opening rectangle measured in CSS pixels.
@@ -34,8 +35,7 @@ export function createPhotographicScene(canvas, portrait, inkCanvas) {
     antialias: true,
     powerPreference: "low-power",
   };
-  const context =
-    canvas.getContext("webgl2", options) || canvas.getContext("webgl", options);
+  const context = getSceneContext(canvas, options);
   if (!context) return null;
   const renderer = new WebGLRenderer({ canvas, context, ...options });
   renderer.setClearColor(0, 0);

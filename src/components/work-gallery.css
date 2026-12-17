@@ -3,19 +3,15 @@
   isolation: isolate;
   --paper: #f0efed;
   --caption: #a6a5a2;
-  background: #000;
   color: var(--paper);
-  padding: clamp(54px, 7vw, 124px) max(16px, 1.15vw) clamp(85px, 10vw, 160px);
+  padding-block: clamp(54px, 7vw, 124px) clamp(85px, 10vw, 160px);
   scroll-margin-top: 76px;
 }
 .work-heading {
   display: flex;
   overflow: hidden;
   margin: 0 0 clamp(44px, 6vw, 100px);
-  font-size: clamp(78px, 19vw, 330px);
-  font-weight: 500;
   line-height: 1.07;
-  letter-spacing: -.087em;
 }
 .work-heading span { display: inline-block; }
 .work-chapter { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); align-items:start; }
@@ -44,7 +40,6 @@
 .chapter-auron .slot-large .work-picture { aspect-ratio: 16 / 10; background: #000; }
 .chapter-auron .slot-large .work-picture :is(video,img) { object-fit: contain; transform: none; }
 .work-slot[data-project=echo] .work-picture { aspect-ratio:1100/730; }
-.work-slot[data-project=command] .work-picture { aspect-ratio:1; }
 .work-slot[data-project=command] img { height:auto; }
 .chapter-automations .work-picture { aspect-ratio:1280/820; background: #171717; }
 .chapter-automations .work-picture :is(img,video) { object-fit: contain; }
@@ -53,7 +48,7 @@
 .work-picture:is(:hover,:focus-visible) .work-picture-action { opacity: 1; transform: none; }
 @media (hover:hover) { .work-picture:hover :is(video,img) { transform: scale(1.018); } }
 .work-caption { align-items: baseline; margin-top: 12px; }
-.work-caption h3 { color: var(--paper); font-size: clamp(21px, 2.4vw, 43px); letter-spacing: -.065em; line-height: 1.15; font-weight: 500; }
+.work-caption h3 { line-height: 1.15; }
 .work-caption > span, .work-links { font-size: clamp(11px, .92vw, 14px); color: var(--caption); }
 .work-caption > span { text-align: right; }
 .work-links { justify-content: flex-start; flex-wrap: wrap; margin-top: 5px; gap: 0 16px; }
@@ -61,7 +56,6 @@
 .work-links a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
 .work-gallery :focus-visible { outline: 2px solid #e9c09e; outline-offset: 3px; }
 @media (max-width: 700px) {
-  .work-gallery { padding-inline: 16px; }
   .work-chapter { display:flex; flex-direction:column; gap:52px; }
   .work-chapter > .work-slot { width:100%; margin:0; }
   .work-chapter > .slot-small { width:82%; }
@@ -70,7 +64,6 @@
   .chapter-auron + .chapter-echo { margin-top:52px; }
   .chapter-echo + .chapter-vision { margin-top:24px; }
   .chapter-vision + .chapter-automations { margin-top:34px; }
-  .work-caption h3 { font-size: 25px; }
   .work-links a, .work-meta button { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .work-gallery * { transition: none !important; } }

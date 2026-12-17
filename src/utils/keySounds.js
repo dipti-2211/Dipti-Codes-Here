@@ -37,12 +37,13 @@ function createKeySounds(context) {
   const keyboard = context?.createGain();
   const compressor = context?.createDynamicsCompressor();
   const limiter = context?.createWaveShaper();
-  let volume = 0.5;
   let rotaryVoice;
   let lastTake;
   let needsHoverActivation = false;
 
   if (context) {
+    timeline.gain.value = rotaryVolume;
+    keyboard.gain.value = skillVolume;
     timeline.connect(context.destination);
     // Leave headroom for chords without affecting the separate rotary cue.
     compressor.threshold.value = -12;
@@ -63,7 +64,9 @@ function createKeySounds(context) {
 
   function load(url, bus, cap) {
     const media = new Audio();
-    media.preload = "auto";
+    // Keep the inline cues ready for native playback. Fetch external WAVs
+    // once via Web Audio, falling back to native loading if decoding fails.
+    media.preload = !context || url.startsWith("data:") ? "auto" : "none";
     media.src = url;
     const sample = { media, bus, cap, buffer: null, nativeVoice: null };
     samples.push(sample);
@@ -75,17 +78,19 @@ function createKeySounds(context) {
         })
         .then(bytes => context.decodeAudioData(bytes))
         .then(buffer => { sample.buffer = buffer; })
-        .catch(() => { /* The preloaded media element can still play. */ });
+        .catch(() => {
+          if (!controller.signal.aborted) media.preload = "auto";
+        });
     }
     return sample;
   }
 
   const rotary = load(rotaryTick, timeline, rotaryVolume);
-  const keys = takes.map(([down, up]) => ({
+  const loadTake = ([down, up]) => ({
     down: load(down, keyboard, skillVolume),
     up: load(up, keyboard, skillVolume),
-  }));
-  const deepKeys = keys.slice(-2);
+  });
+  const keys = [loadTake(takes[0])];
 
   function setHoverActivationRequired(required) {
     if (required === needsHoverActivation) return;
@@ -127,9 +132,9 @@ function createKeySounds(context) {
     for (const voice of voices) {
       if (voice.media && voice.cap === skillVolume) keyVoices++;
     }
-    const keyLevel = Math.min(volume, skillVolume, 1.05 / Math.max(1, keyVoices));
+    const keyLevel = Math.min(skillVolume, 1.05 / Math.max(1, keyVoices));
     for (const voice of voices) {
-      if (voice.media) voice.media.volume = voice.cap === skillVolume ? keyLevel : Math.min(volume, rotaryVolume);
+      if (voice.media) voice.media.volume = voice.cap === skillVolume ? keyLevel : rotaryVolume;
     }
   }
 
@@ -203,17 +208,14 @@ function createKeySounds(context) {
   if (navigator.userActivation?.hasBeenActive) visibility();
 
   return {
+    // Wait for the main bundle before competing with it for bandwidth.
+    loadKeyVariations() {
+      if (keys.length === 1) keys.push(...takes.slice(1).map(loadTake));
+    },
     hoverNeedsActivation: () => needsHoverActivation,
     subscribeToActivation(listener) {
       activationListeners.add(listener);
       return () => activationListeners.delete(listener);
-    },
-    setVolume(level) {
-      volume = level;
-      if (timeline) timeline.gain.value = Math.min(level, rotaryVolume);
-      if (keyboard) keyboard.gain.value = Math.min(level, skillVolume);
-      syncNativeVolumes();
-      if (level === 0) quiet();
     },
     playRotary() {
       rotaryVoice?.stop();
@@ -224,7 +226,7 @@ function createKeySounds(context) {
       const ready = sample => (buffered && sample.buffer) ||
         sample.media.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
       const available = keys.filter(({ down, up }) => ready(down) && ready(up));
-      const deeper = heavy ? deepKeys.filter(take => available.includes(take)) : [];
+      const deeper = heavy ? keys.slice(-2).filter(take => available.includes(take)) : [];
       const preferred = deeper.length && Math.random() < 0.72 ? deeper : available;
       const different = preferred.filter(take => take !== lastTake);
       const choices = different.length ? different : preferred;
@@ -250,7 +252,6 @@ function createKeySounds(context) {
       if (awaitingGesture) play(take.down, { rate });
       play(take.up, { rate, delay: awaitingGesture ? Math.max(delay, 0.055) : delay });
     },
-    quiet,
     dispose() {
       controller.abort();
       quiet();

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { SKILLS } from "../constants/skills";
 import useMediaQuery from "../utils/useMediaQuery";
@@ -10,6 +10,8 @@ import SkillKeypad from "./SkillKeypad";
 import SceneBoundary from "./ui/SceneBoundary";
 
 const Spline = lazy(() => import("@splinetool/react-spline"));
+// The desktop heading and description are separate, unnamed Spline text meshes.
+const desktopHeadingId = "7c92cb72-8c93-472f-a5d3-bcce279ceff5";
 const keyRestHeight = 25;
 const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 };
 
@@ -67,6 +69,8 @@ function KeyboardScene({ mobile, onSelect }) {
     if (!keyboard) return;
     app.findObjectByName("text-mobile").visible = false;
     app.findObjectByName("text-desktop").visible = !mobile;
+    const heading = app.findObjectById(desktopHeadingId);
+    if (heading) heading.color = "#fff1a8";
     const mobileScale = () => Math.min(.24, container.current.clientWidth / 3250);
     const size = mobile ? mobileScale() : 0.33;
     const objects = app.getAllObjects();
@@ -199,7 +203,7 @@ export default function SkillKeyboard() {
       <p className="folio-index">
         AREAS OF EXPERTISE
       </p>
-      <h2 className="text-white text-center font-bold">Skills</h2>
+      <h2 className="text-white text-center">Skills</h2>
       {mobile && <output className="skills-selection" aria-live="polite" aria-atomic="true">
         {skill && <><strong>{skill.label}</strong><span>{skill.shortDescription}</span></>}
       </output>}

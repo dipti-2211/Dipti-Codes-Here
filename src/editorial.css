@@ -1,6 +1,3 @@
-.work-abstract {
-  font-family: Onest, system-ui, sans-serif;
-}
 .achievement-story .folio-index {
   margin-bottom: 1rem;
 }
@@ -24,6 +21,7 @@
   color: #f2eee5;
 }
 .work-abstract {
+  font-family: Onest, system-ui, sans-serif;
   color: #bbb8b3;
   font-size: clamp(0.91rem, 1.04vw, 1.05rem);
   max-width: 66ch;
@@ -44,9 +42,6 @@
   letter-spacing: -0.045em;
 }
 @media (max-width: 768px) {
-  .work-gallery {
-    padding-inline: 5vw;
-  }
   .achievement-story .achievement-index {
     display: none;
   }

@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import soundEffects from "../utils/soundEffects";
+import keySounds from "../utils/keySounds";
 import { skillKeys } from "./skillKeyLayout";
 
 const shortcuts = new Map(skillKeys.map(([key, name]) => [key, name]));
@@ -45,7 +45,7 @@ export function bindSkillKeys(surface, {
     inputs.set(input, { name, point });
     const hover = input === hoverInput;
     if (!selectOnActivation || (!hover && !point)) selectKey(name);
-    const playPress = () => soundEffects.pressSkillKey({ heavy: heavy || isWideKey(name), pointerType, hover });
+    const playPress = () => keySounds.pressKey({ heavy: heavy || isWideKey(name), pointerType, hover });
     const current = held.get(name);
     if (current) {
       current.count++;
@@ -81,7 +81,7 @@ export function bindSkillKeys(surface, {
         clearTimeout(current.timer);
         if (audible) current.startSound();
       }
-      if (audible) soundEffects.releaseSkillKey(current.sound, quickTap ? 0.05 : 0);
+      if (audible) keySounds.releaseKey(current.sound, quickTap ? 0.05 : 0);
     }
     return true;
   }
